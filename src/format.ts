@@ -1,5 +1,6 @@
 import { ApiError, nowIso, source } from "./api.js";
 import { anchoVisible, bold, dim, errDim, errRed, padVisible } from "./style.js";
+import { cleanTerminalText } from "./text-safety.js";
 import type { Envelope, EnvelopeMeta } from "./types.js";
 
 export interface Flags {
@@ -105,9 +106,13 @@ export function reportError(machineMode: boolean, error: ApiError): number {
     process.stdout.write(`${JSON.stringify(envelope, null, 2)}\n`);
   } else {
     // El rojo marca el estado, el code lo nombra para que se pueda buscar, y
-    // el hint va en dim porque es la salida, no el problema.
-    process.stderr.write(`${errRed("Error")} ${errDim(`[${error.code}]`)} ${error.message}\n`);
-    process.stderr.write(`  ${errDim(error.hint)}\n`);
+    // el hint va en dim porque es la salida, no el problema. El mensaje y el
+    // hint pueden citar texto del proveedor, así que se limpian antes de ir a
+    // la terminal.
+    process.stderr.write(
+      `${errRed("Error")} ${errDim(`[${error.code}]`)} ${cleanTerminalText(error.message)}\n`,
+    );
+    process.stderr.write(`  ${errDim(cleanTerminalText(error.hint))}\n`);
   }
   return exitCodeFor(envelope);
 }
