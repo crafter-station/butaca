@@ -12,8 +12,10 @@
 import type { SeatMap } from "./seat-map.js";
 
 /** Secuencias de escape ANSI: CSI, OSC y las de un byte. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: strip ANSI escape sequences from provider strings
 const ANSI = /\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~]|[@-_])/g;
 /** Controles C0 y C1, incluidos ESC, tab, retorno de carro y salto de línea. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: strip C0/C1 control characters from provider strings
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 /** Marcas bidireccionales que reordenan lo que se ve. */
 const BIDI = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
