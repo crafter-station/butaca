@@ -12,6 +12,15 @@ comunitario, no oficial.
 necesitan cuenta. El mapa de asientos y la reserva sí, y además escriben en el
 sistema de Cinemark: leé "Superficie autenticada" antes de usarlos.
 
+**Cineplanet Perú.** Con `--cadena cineplanet-pe` el CLI es de solo lectura:
+cines, cartelera, funciones, butacas y recomendaciones, sin cuenta y sin abrir
+órdenes, reservas ni pagos. Esa cadena rechaza `auth`, `elegir`, `reservar`,
+`estrenos` y `--preflight` en vez de enviarlos al proveedor argentino. Las
+reglas de Cinemark de este documento no se relajan: siguen valiendo para
+cualquier comando que use la cadena de Cinemark. Detalle en
+[PERU.md](../../PERU.md).
+
+
 ## Setup
 
 ```bash
