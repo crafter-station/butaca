@@ -46,7 +46,13 @@ export function auditResolve(
   result: "ok" | "error",
   meta?: Record<string, unknown>,
 ): void {
-  const record: StoredRecord = { id, kind, command, result, ts: new Date().toISOString() };
+  const record: StoredRecord = {
+    id,
+    kind,
+    command,
+    result,
+    ts: new Date().toISOString(),
+  };
   if (meta) record.meta = meta;
   append(record);
 }
@@ -55,7 +61,10 @@ export function tailAudit(n = 20): StoredRecord[] {
   const dir = auditDir();
   let files: string[];
   try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort().reverse();
+    files = readdirSync(dir)
+      .filter((f) => f.endsWith(".jsonl"))
+      .sort()
+      .reverse();
   } catch {
     return [];
   }

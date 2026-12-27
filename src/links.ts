@@ -19,7 +19,10 @@ export function linkCartelera(cineSlug: string): string {
   return `${BASE}/cartelera/${cineSlug}`;
 }
 
-export function linkPelicula(peliSlug: string, cineSlug?: string | null): string {
+export function linkPelicula(
+  peliSlug: string,
+  cineSlug?: string | null,
+): string {
   const base = `${BASE}/pelicula/${peliSlug}`;
   return cineSlug ? `${base}?cine=${cineSlug}` : base;
 }

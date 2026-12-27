@@ -61,7 +61,11 @@ function leer(): CacheFile {
  * null si no hay ninguna vigente. `ahora` se inyecta para poder testear el
  * vencimiento sin esperar un minuto.
  */
-export function ordenVigente(cinemaId: string, sessionId: string, ahora = Date.now()): number | null {
+export function ordenVigente(
+  cinemaId: string,
+  sessionId: string,
+  ahora = Date.now(),
+): number | null {
   const entry = leer()[claveDe(cinemaId, sessionId)];
   if (!entry) return null;
   if (ahora - entry.abiertaEn > TTL_MS) return null;

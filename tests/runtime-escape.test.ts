@@ -18,7 +18,10 @@ const CLI = join(import.meta.dir, "..", "dist", "cli.js");
 
 function conCadenaGuardada(cadena: string, args: string[]) {
   const home = mkdtempSync(join(tmpdir(), "butaca-escape-"));
-  writeFileSync(join(home, "prefs.json"), JSON.stringify({ cine: "palermo", cadena }));
+  writeFileSync(
+    join(home, "prefs.json"),
+    JSON.stringify({ cine: "palermo", cadena }),
+  );
   try {
     // BUTACA_CADENA se borra en vez de vaciarse: `?? ` no trata "" como
     // ausente, así que un string vacío se leería como cadena explícita y
@@ -44,7 +47,12 @@ describe("salida del bloqueo por runtime", () => {
   }
 
   it("config set cadena revierte la preferencia aunque la guardada exija Bun", () => {
-    const r = conCadenaGuardada("cinepolis-ar", ["config", "set", "cadena", "cinemark-ar"]);
+    const r = conCadenaGuardada("cinepolis-ar", [
+      "config",
+      "set",
+      "cadena",
+      "cinemark-ar",
+    ]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("cinemark-ar");
     expect(r.stderr).not.toContain("necesita Bun");

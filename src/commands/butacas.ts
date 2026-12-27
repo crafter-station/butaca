@@ -1,6 +1,21 @@
-import { contarButacas, fetchCities, fetchSeats, toSeatMap } from "../api-graphql.js";
-import { ApiError, fetchMovies, fetchShowtimesByTheater, fetchTheaters } from "../api.js";
-import { buildTicketList, fetchPrices, openOrder, fetchSeatMap } from "../api-auth.js";
+import {
+  contarButacas,
+  fetchCities,
+  fetchSeats,
+  toSeatMap,
+} from "../api-graphql.js";
+import {
+  ApiError,
+  fetchMovies,
+  fetchShowtimesByTheater,
+  fetchTheaters,
+} from "../api.js";
+import {
+  buildTicketList,
+  fetchPrices,
+  openOrder,
+  fetchSeatMap,
+} from "../api-auth.js";
 import type { Provider } from "../providers.js";
 import { auditPending, auditResolve, newAuditId } from "../audit-log.js";
 import { guardarOrden, olvidarOrden, ordenVigente } from "../order-cache.js";
@@ -41,7 +56,10 @@ export interface FuncionInfo {
  * sessionId contra los showtimes del cine. Si falla, el comando sigue: el mapa
  * es el resultado, esto es contexto.
  */
-export async function resolveFuncion(cinemaId: string, sessionId: string): Promise<FuncionInfo | null> {
+export async function resolveFuncion(
+  cinemaId: string,
+  sessionId: string,
+): Promise<FuncionInfo | null> {
   try {
     const showtimes = await fetchShowtimesByTheater(cinemaId);
     const match = showtimes.find((s) => s.sessionId === sessionId);
@@ -49,7 +67,8 @@ export async function resolveFuncion(cinemaId: string, sessionId: string): Promi
     const funcion = toFuncion(match);
     const movies = await fetchMovies(cinemaId);
     return {
-      slug: movies.find((m) => m.corporateId === match.corporateId)?.slug ?? null,
+      slug:
+        movies.find((m) => m.corporateId === match.corporateId)?.slug ?? null,
       pelicula: funcion.movie.name,
       sala: funcion.theater.room,
       formato: funcion.format,
@@ -67,7 +86,11 @@ export async function resolveFuncion(cinemaId: string, sessionId: string): Promi
  * placeholder. Un ejemplo con butacas inventadas falla al pegarlo, que es peor
  * que no dar ejemplo.
  */
-export function reservarSugerido(sessionId: string, cine: string, seatMap: SeatMap): string {
+export function reservarSugerido(
+  sessionId: string,
+  cine: string,
+  seatMap: SeatMap,
+): string {
   // NO se sugiere la butaca preasignada (estado 5). Es tentador porque es la que
   // el sitio te deja marcada, pero pertenece a ESTA orden y muere con ella:
   // `reservar` abre una orden nueva, que recibe otra preasignada, y la anterior
@@ -148,7 +171,9 @@ async function runButacasSinOrden(
     // resuelve contra el listado porque son dos identificadores distintos y no
     // hay forma de derivar uno del otro.
     const cities = await fetchCities(provider);
-    const cine = cities.flatMap((c) => c.cinemas).find((c) => c.id === options.cine);
+    const cine = cities
+      .flatMap((c) => c.cinemas)
+      .find((c) => c.id === options.cine);
     if (!cine) {
       return reportError(
         machineMode,
@@ -187,7 +212,9 @@ async function runButacasSinOrden(
         new ApiError(
           "SEATS_UNAVAILABLE",
           `No hay mapa de butacas para la función ${options.sessionId}`,
-          "Verificá el sessionId con `butaca funciones --cine " + options.cine + "`.",
+          "Verificá el sessionId con `butaca funciones --cine " +
+            options.cine +
+            "`.",
         ),
       );
     }
@@ -206,7 +233,8 @@ async function runButacasSinOrden(
             code: a.code,
             filas: [...new Set(a.seats.map((x) => x.row))].map((row) => ({
               row,
-              libres: a.seats.filter((x) => x.row === row && x.statusId === 0).length,
+              libres: a.seats.filter((x) => x.row === row && x.statusId === 0)
+                .length,
               total: a.seats.filter((x) => x.row === row).length,
             })),
           })),
@@ -217,18 +245,26 @@ async function runButacasSinOrden(
 
     // El mismo renderer que Cinemark: la sala se lee igual en las dos cadenas,
     // y `--numeros` funciona en ambas sin duplicar el dibujo.
-    process.stdout.write(`${bold(`Función ${options.sessionId}`)} ${dim(`· ${options.cine}`)}\n`);
+    process.stdout.write(
+      `${bold(`Función ${options.sessionId}`)} ${dim(`· ${options.cine}`)}\n`,
+    );
     process.stdout.write(
       `${dim(`${conteo.available} libres de ${conteo.capacity} (${conteo.pct}%)`)}  ${dim("·")} ${dim(`hasta ${map.maxQuantity} por compra`)}\n\n`,
     );
-    process.stdout.write(`${renderSeatMap(seatMap, { numerada: flags.numeros })}\n`);
+    process.stdout.write(
+      `${renderSeatMap(seatMap, { numerada: flags.numeros })}\n`,
+    );
     process.stdout.write(`${dim(`Comprar: ${provider.siteBase}`)}\n`);
     return 0;
   } catch (err) {
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }
@@ -298,7 +334,11 @@ export async function runButacas(
     if (!session) {
       return reportError(
         machineMode,
-        new ApiError("AUTH_REQUIRED", "No hay sesión activa", "Corré `butaca auth login`."),
+        new ApiError(
+          "AUTH_REQUIRED",
+          "No hay sesión activa",
+          "Corré `butaca auth login`.",
+        ),
       );
     }
 
@@ -338,12 +378,19 @@ export async function runButacas(
       });
       try {
         const opened = await openOrder(
-          { sessionId: options.sessionId, cinemaId, memberId: session.session.memberId, ticketList },
+          {
+            sessionId: options.sessionId,
+            cinemaId,
+            memberId: session.session.memberId,
+            ticketList,
+          },
           session.session.memberSessionId,
         );
         transIdTemp = opened.transIdTemp;
         guardarOrden(cinemaId, options.sessionId, transIdTemp);
-        auditResolve(auditId, "order.open", "butaca butacas", "ok", { transIdTemp });
+        auditResolve(auditId, "order.open", "butaca butacas", "ok", {
+          transIdTemp,
+        });
       } catch (err) {
         auditResolve(auditId, "order.open", "butaca butacas", "error", {
           message: err instanceof Error ? err.message : String(err),
@@ -354,7 +401,12 @@ export async function runButacas(
 
     let rawMap: Awaited<ReturnType<typeof fetchSeatMap>>;
     try {
-      rawMap = await fetchSeatMap(cinemaId, transIdTemp, options.sessionId, session.session.memberSessionId);
+      rawMap = await fetchSeatMap(
+        cinemaId,
+        transIdTemp,
+        options.sessionId,
+        session.session.memberSessionId,
+      );
     } catch (err) {
       // Si la orden cacheada murió antes de tiempo, se olvida y se reabre una
       // sola vez. Sin esto, un caché vencido dejaría el comando inservible
@@ -362,18 +414,30 @@ export async function runButacas(
       if (cacheada === null) throw err;
       olvidarOrden(cinemaId, options.sessionId);
       const opened = await openOrder(
-        { sessionId: options.sessionId, cinemaId, memberId: session.session.memberId, ticketList },
+        {
+          sessionId: options.sessionId,
+          cinemaId,
+          memberId: session.session.memberId,
+          ticketList,
+        },
         session.session.memberSessionId,
       );
       transIdTemp = opened.transIdTemp;
       guardarOrden(cinemaId, options.sessionId, transIdTemp);
-      rawMap = await fetchSeatMap(cinemaId, transIdTemp, options.sessionId, session.session.memberSessionId);
+      rawMap = await fetchSeatMap(
+        cinemaId,
+        transIdTemp,
+        options.sessionId,
+        session.session.memberSessionId,
+      );
     }
     const seatMap = parseSeatMap(rawMap);
 
     const funcion = await resolveFuncion(cinemaId, options.sessionId);
     const siteUrl =
-      funcion?.slug && options.cine ? linkPelicula(funcion.slug, options.cine) : null;
+      funcion?.slug && options.cine
+        ? linkPelicula(funcion.slug, options.cine)
+        : null;
 
     const payload = buildButacasPayload({
       sessionId: options.sessionId,
@@ -388,7 +452,9 @@ export async function runButacas(
       printEnvelope(
         ok(
           payload,
-          options.cine ? [reservarSugerido(options.sessionId, options.cine, seatMap)] : undefined,
+          options.cine
+            ? [reservarSugerido(options.sessionId, options.cine, seatMap)]
+            : undefined,
         ),
       );
       return 0;
@@ -399,10 +465,14 @@ export async function runButacas(
         .filter(Boolean)
         .join(dim(" · "));
       process.stdout.write(`${bold(funcion.pelicula)}\n`);
-      process.stdout.write(`${dim(`${funcion.dateTime}hs`)}  ${dim("·")} ${meta}\n\n`);
+      process.stdout.write(
+        `${dim(`${funcion.dateTime}hs`)}  ${dim("·")} ${meta}\n\n`,
+      );
     }
 
-    process.stdout.write(`${renderSeatMap(seatMap, { numerada: flags.numeros })}\n`);
+    process.stdout.write(
+      `${renderSeatMap(seatMap, { numerada: flags.numeros })}\n`,
+    );
 
     // No hay deep link a la orden abierta: probadas /butacas, /checkout y
     // /pelicula/{slug}/compra-entradas/butacas, con sesión y con transIdTemp
@@ -437,7 +507,13 @@ export async function runButacas(
     return 0;
   } catch (err) {
     const apiError =
-      err instanceof ApiError ? err : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+      err instanceof ApiError
+        ? err
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

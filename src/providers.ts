@@ -69,7 +69,8 @@ const CINEMARK_AR: Provider = {
   countryHeader: "AR",
   // Sale del bundle del sitio, no de un doc: verificado en uso real contra
   // order-tickets y get-prices, que fallan con 500 sin él.
-  salesChannelToken: "d792f0f7def937524c47b6e5036b70085302d9df18a7dfc48478ce3d2de4bef9",
+  salesChannelToken:
+    "d792f0f7def937524c47b6e5036b70085302d9df18a7dfc48478ce3d2de4bef9",
   // Leer el mapa de butacas exige abrir una orden, así que `butacas` acá es
   // write-soft y vive bajo CONTRACT-AUTH.md.
   seatsRequireOrder: true,
@@ -135,14 +136,19 @@ export function findProvider(id: string): Provider | null {
  * revisar su conexión. Fallar antes del request convierte eso en una
  * instrucción.
  */
-export function resolveProvider(id: string, esCadenaGuardada = false): Provider {
+export function resolveProvider(
+  id: string,
+  esCadenaGuardada = false,
+): Provider {
   const p = findProvider(id);
   if (!p) {
     const ids = PROVIDERS.map((x) => x.id).join(", ");
     throw new Error(`No conozco la cadena "${id}". Disponibles: ${ids}.`);
   }
   if (p.status === "planned") {
-    throw new Error(`${p.name} (${p.countryName}) todavía no está soportada. ${p.nota ?? ""}`.trim());
+    throw new Error(
+      `${p.name} (${p.countryName}) todavía no está soportada. ${p.nota ?? ""}`.trim(),
+    );
   }
   if (p.requiresRuntime === "bun" && !isBun()) {
     throw new Error(mensajeRuntimeFaltante(p, runtimeName(), esCadenaGuardada));
@@ -173,7 +179,8 @@ let prefijoComando = "butaca";
 let sufijoCadena = "";
 
 export function setInvocacion(p: Provider): void {
-  prefijoComando = p.requiresRuntime === "bun" ? "bun --bun x butaca" : "butaca";
+  prefijoComando =
+    p.requiresRuntime === "bun" ? "bun --bun x butaca" : "butaca";
   sufijoCadena = p.id === DEFAULT_PROVIDER_ID ? "" : ` --cadena ${p.id}`;
 }
 

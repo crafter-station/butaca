@@ -12,7 +12,16 @@ describe("toCarteleraMovie (contrato cartelera)", () => {
     const movie = toCarteleraMovie(toyStory);
 
     expect(Object.keys(movie).sort()).toEqual(
-      ["id", "corporateId", "slug", "title", "runTime", "rating", "formats", "premiere"].sort(),
+      [
+        "id",
+        "corporateId",
+        "slug",
+        "title",
+        "runTime",
+        "rating",
+        "formats",
+        "premiere",
+      ].sort(),
     );
     expect(movie.corporateId).toBe("109144");
     expect(movie.slug).toBe("toy-story-5");

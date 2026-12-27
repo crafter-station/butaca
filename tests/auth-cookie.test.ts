@@ -28,9 +28,9 @@ describe("extractSessionCookie", () => {
   });
 
   it("acepta el prefijo __Host-", () => {
-    expect(extractSessionCookie("__Host-next-auth.session-token=zzz; Path=/")).toBe(
-      "__Host-next-auth.session-token=zzz",
-    );
+    expect(
+      extractSessionCookie("__Host-next-auth.session-token=zzz; Path=/"),
+    ).toBe("__Host-next-auth.session-token=zzz");
   });
 
   it("devuelve null si no hay cookie de sesión", () => {
@@ -41,9 +41,9 @@ describe("extractSessionCookie", () => {
 
 describe("extractCsrfCookie", () => {
   it("preserva el prefijo, igual que la de sesión", () => {
-    expect(extractCsrfCookie("__Secure-next-auth.csrf-token=tok|hash; Path=/")).toBe(
-      "__Secure-next-auth.csrf-token=tok|hash",
-    );
+    expect(
+      extractCsrfCookie("__Secure-next-auth.csrf-token=tok|hash; Path=/"),
+    ).toBe("__Secure-next-auth.csrf-token=tok|hash");
   });
 });
 
@@ -55,6 +55,8 @@ describe("extractCookieExpiry", () => {
   });
 
   it("devuelve null si no hay Expires, para que el caller use su default", () => {
-    expect(extractCookieExpiry("__Secure-next-auth.session-token=abc; Path=/")).toBeNull();
+    expect(
+      extractCookieExpiry("__Secure-next-auth.session-token=abc; Path=/"),
+    ).toBeNull();
   });
 });

@@ -24,12 +24,14 @@ describe("resolveMovie", () => {
       title: "SPIDER-MAN: UN NUEVO DÍA",
       slug: "spider-man-un-nuevo-dia",
     } as RawCarteleraMovie;
-    expect(resolveMovie([spider], "spiderman").slug).toBe("spider-man-un-nuevo-dia");
+    expect(resolveMovie([spider], "spiderman").slug).toBe(
+      "spider-man-un-nuevo-dia",
+    );
   });
 
   it("rechaza títulos ambiguos con candidatos", () => {
-    const duplicated = [movies[0], movies[0]].filter((item): item is RawCarteleraMovie =>
-      Boolean(item),
+    const duplicated = [movies[0], movies[0]].filter(
+      (item): item is RawCarteleraMovie => Boolean(item),
     );
     const query = duplicated[0]?.title ?? "";
     expect(() => resolveMovie(duplicated, query)).toThrow(ApiError);
@@ -44,7 +46,9 @@ describe("resolveMovie", () => {
 
 describe("resolveRelativeDate", () => {
   it("resuelve mañana en Buenos Aires", () => {
-    expect(resolveRelativeDate("mañana", new Date("2026-08-14T15:00:00Z"))).toBe("2026-08-15");
+    expect(
+      resolveRelativeDate("mañana", new Date("2026-08-14T15:00:00Z")),
+    ).toBe("2026-08-15");
   });
 });
 
@@ -68,7 +72,10 @@ describe("selectShowtime", () => {
       ...regular,
       sessionId: "late",
       isLateNightSession: true,
-      occupation: { ...regular.occupation, availableSeats: regular.occupation.capacity },
+      occupation: {
+        ...regular.occupation,
+        availableSeats: regular.occupation.capacity,
+      },
     };
     const selected = selectShowtime([late, regular], {
       fecha: regular.sessionDisplayDate,
@@ -141,13 +148,18 @@ describe("sugerirGrupoButacas", () => {
         },
       ],
     } as Parameters<typeof sugerirGrupoButacas>[0];
-    expect(sugerirGrupoButacas(seatMap, 2).map((seat) => seat.label)).toEqual(["7-6", "7-7"]);
+    expect(sugerirGrupoButacas(seatMap, 2).map((seat) => seat.label)).toEqual([
+      "7-6",
+      "7-7",
+    ]);
   });
 });
 
 describe("reserveRecommendedCommand", () => {
   it("continúa la misma orden con el grupo recomendado", () => {
-    expect(reserveRecommendedCommand("162003", "palermo", ["7-6", "7-7"], 42)).toBe(
+    expect(
+      reserveRecommendedCommand("162003", "palermo", ["7-6", "7-7"], 42),
+    ).toBe(
       "butaca reservar 162003 --cine palermo --asientos 7-6,7-7 --orden 42",
     );
   });

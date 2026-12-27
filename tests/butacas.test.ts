@@ -61,7 +61,13 @@ describe("buildTicketList: parsea el shape real de get-prices (categorías -> ti
 
   it("falla con PRICES_UNAVAILABLE si la categoría no trae tickets", () => {
     const empty: PriceCategory[] = [
-      { categoryId: 1, title: "GENERAL", cssClass: "standard", showTitle: true, tickets: [] },
+      {
+        categoryId: 1,
+        title: "GENERAL",
+        cssClass: "standard",
+        showTitle: true,
+        tickets: [],
+      },
     ];
     expect(() => buildTicketList(empty)).toThrow(ApiError);
   });
@@ -80,8 +86,22 @@ describe("reservarSugerido: no sugiere la butaca preasignada (regresión)", () =
           code: "0000000001",
           number: "1",
           seats: [
-            { row: "13", number: "4", gridRow: "2", gridNumber: "1", status: "AUTO_ASIGNADA", statusId: 5 },
-            { row: "5", number: "7", gridRow: "3", gridNumber: "2", status: "DISPONIBLE", statusId: 0 },
+            {
+              row: "13",
+              number: "4",
+              gridRow: "2",
+              gridNumber: "1",
+              status: "AUTO_ASIGNADA",
+              statusId: 5,
+            },
+            {
+              row: "5",
+              number: "7",
+              gridRow: "3",
+              gridNumber: "2",
+              status: "DISPONIBLE",
+              statusId: 0,
+            },
           ],
         },
       ],

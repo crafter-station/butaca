@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { auditPending, auditResolve, newAuditId, tailAudit } from "../src/audit-log.js";
+import {
+  auditPending,
+  auditResolve,
+  newAuditId,
+  tailAudit,
+} from "../src/audit-log.js";
 
 let scratchDir: string;
 let originalHome: string | undefined;
@@ -32,7 +37,9 @@ describe("audit log: PENDING antes de la llamada de red", () => {
     expect(afterPending[0]?.result).toBe("pending");
     expect(afterPending[0]?.id).toBe(id);
 
-    auditResolve(id, "order.hold", "butaca reservar 159037", "ok", { transIdTemp: 123 });
+    auditResolve(id, "order.hold", "butaca reservar 159037", "ok", {
+      transIdTemp: 123,
+    });
 
     const afterResolve = tailAudit(10);
     expect(afterResolve).toHaveLength(2);
@@ -46,7 +53,9 @@ describe("audit log: PENDING antes de la llamada de red", () => {
   it("PENDING y el resultado final comparten el mismo id para poder emparejarlos", () => {
     const id = newAuditId();
     auditPending({ id, kind: "order.open", command: "butaca butacas 159037" });
-    auditResolve(id, "order.open", "butaca butacas 159037", "error", { message: "timeout" });
+    auditResolve(id, "order.open", "butaca butacas 159037", "error", {
+      message: "timeout",
+    });
 
     const records = tailAudit(10);
     const ids = new Set(records.map((r) => r.id));

@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { runCineplanet } from "./cineplanet.js";
 import { ApiError, setNoCache } from "./api.js";
-import { ArgParseError, isKnownCommand, knownCommands, parseArgs } from "./args.js";
+import {
+  ArgParseError,
+  isKnownCommand,
+  knownCommands,
+  parseArgs,
+} from "./args.js";
 import { runCadenas } from "./commands/cadenas.js";
 import { runConfig } from "./commands/config.js";
 import { cadenaEfectiva, cineEfectivo } from "./prefs.js";
@@ -30,7 +35,17 @@ import {
   setSourceLocal,
 } from "./format.js";
 import type { Flags } from "./format.js";
-import { blue, bold, dim, errBold, errDim, errRed, italic, padVisible, underline } from "./style.js";
+import {
+  blue,
+  bold,
+  dim,
+  errBold,
+  errDim,
+  errRed,
+  italic,
+  padVisible,
+  underline,
+} from "./style.js";
 
 const VERSION = "0.4.1";
 
@@ -47,7 +62,8 @@ function opcion(flag: string, desc: string): string {
   return `  ${padVisible(blue(flag), 18)}${dim(desc)}`;
 }
 
-const helpText = (): string => `${dim("Cartelera, funciones y disponibilidad de butacas de Cinemark Argentina.")}
+const helpText =
+  (): string => `${dim("Cartelera, funciones y disponibilidad de butacas de Cinemark Argentina.")}
 
 ${dim("Cineplanet Perú: --cadena cineplanet-pe; cines, cartelera, funciones, butacas y recomendar sin cuenta. Compra en el sitio. Fechas de Lima. No admite auth, elegir, reservar, estrenos ni --preflight.")}
 
@@ -130,7 +146,10 @@ function validateFecha(fecha: string | null): string | null {
   return fecha;
 }
 
-async function resolveShorthand(provider: Provider, token: string): Promise<boolean> {
+async function resolveShorthand(
+  provider: Provider,
+  token: string,
+): Promise<boolean> {
   // El atajo `butaca <cine>` tiene que reconocer los slugs de la cadena activa,
   // no siempre los de Cinemark.
   if (provider.kind === "graphql") {
@@ -215,7 +234,8 @@ async function main(): Promise<number> {
       machineMode,
     );
   }
-  if (command === "schema") return runSchema(args.positional[0] ?? null, machineMode);
+  if (command === "schema")
+    return runSchema(args.positional[0] ?? null, machineMode);
 
   // La cadena se resuelve una sola vez, antes de cualquier pedido. Acá es donde
   // se rechaza una cadena sin recon o un runtime que su servidor no acepta: el
@@ -224,7 +244,10 @@ async function main(): Promise<number> {
   try {
     // Sin --cadena, la cadena salió de la preferencia guardada: el mensaje de
     // error tiene que decir cómo revertirla, no cómo pasar un flag.
-    provider = resolveProvider(cadenaEfectiva(args.cadena), args.cadena === null);
+    provider = resolveProvider(
+      cadenaEfectiva(args.cadena),
+      args.cadena === null,
+    );
     // El envelope publica de dónde salieron los datos; sin esto toda respuesta
     // decía el host de Cinemark, incluidas las de otra cadena.
     setSource(new URL(provider.apiBase).host);
@@ -241,10 +264,17 @@ async function main(): Promise<number> {
     );
   }
 
-  if (provider.id === "cineplanet-pe") return runCineplanet(args, cineEfectivo(args.cine, provider.id), machineMode);
+  if (provider.id === "cineplanet-pe")
+    return runCineplanet(
+      args,
+      cineEfectivo(args.cine, provider.id),
+      machineMode,
+    );
 
   if (!isKnownCommand(command)) {
-    const isShorthand = await resolveShorthand(provider, command).catch(() => false);
+    const isShorthand = await resolveShorthand(provider, command).catch(
+      () => false,
+    );
     if (isShorthand) {
       try {
         const fecha = validateFecha(args.fecha);
@@ -262,7 +292,8 @@ async function main(): Promise<number> {
           machineMode,
         );
       } catch (err) {
-        const message = err instanceof ArgParseError ? err.message : String(err);
+        const message =
+          err instanceof ArgParseError ? err.message : String(err);
         return reportError(
           machineMode,
           new ApiError("BAD_INPUT", message, "Revisá los argumentos pasados."),
@@ -316,7 +347,8 @@ async function main(): Promise<number> {
           machineMode,
         );
       } catch (err) {
-        const message = err instanceof ArgParseError ? err.message : String(err);
+        const message =
+          err instanceof ArgParseError ? err.message : String(err);
         return reportError(
           machineMode,
           new ApiError("BAD_INPUT", message, "Revisá los argumentos pasados."),
@@ -353,7 +385,14 @@ async function main(): Promise<number> {
           machineMode,
         );
       } catch (error) {
-        const apiError = error instanceof ApiError ? error : new ApiError("BAD_INPUT", String(error), "Revisá los argumentos pasados.");
+        const apiError =
+          error instanceof ApiError
+            ? error
+            : new ApiError(
+                "BAD_INPUT",
+                String(error),
+                "Revisá los argumentos pasados.",
+              );
         return reportError(machineMode, apiError);
       }
     }
@@ -376,7 +415,14 @@ async function main(): Promise<number> {
           machineMode,
         );
       } catch (error) {
-        const apiError = error instanceof ApiError ? error : new ApiError("BAD_INPUT", String(error), "Revisá los argumentos pasados.");
+        const apiError =
+          error instanceof ApiError
+            ? error
+            : new ApiError(
+                "BAD_INPUT",
+                String(error),
+                "Revisá los argumentos pasados.",
+              );
         return reportError(machineMode, apiError);
       }
     }
@@ -385,7 +431,11 @@ async function main(): Promise<number> {
       const sub = args.positional[0];
       switch (sub) {
         case "login":
-          return runAuthLogin({ email: args.email, password: args.password }, flags, machineMode);
+          return runAuthLogin(
+            { email: args.email, password: args.password },
+            flags,
+            machineMode,
+          );
         case "status":
           return runAuthStatus(machineMode);
         case "logout":
@@ -407,10 +457,19 @@ async function main(): Promise<number> {
       if (!sessionId) {
         return reportError(
           machineMode,
-          new ApiError("BAD_INPUT", "butacas necesita un sessionId", "Ejemplo: butaca butacas 159037 --cine palermo"),
+          new ApiError(
+            "BAD_INPUT",
+            "butacas necesita un sessionId",
+            "Ejemplo: butaca butacas 159037 --cine palermo",
+          ),
         );
       }
-      return runButacas(provider, { sessionId, cine: cine, dryRun: args.dryRun }, flags, machineMode);
+      return runButacas(
+        provider,
+        { sessionId, cine: cine, dryRun: args.dryRun },
+        flags,
+        machineMode,
+      );
     }
 
     case "reservar": {

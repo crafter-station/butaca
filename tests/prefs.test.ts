@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cadenaEfectiva, cineEfectivo, loadPrefs, setPref, unsetPref } from "../src/prefs.js";
+import {
+  cadenaEfectiva,
+  cineEfectivo,
+  loadPrefs,
+  setPref,
+  unsetPref,
+} from "../src/prefs.js";
 
 describe("prefs", () => {
   let home: string;

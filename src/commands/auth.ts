@@ -80,13 +80,21 @@ export async function runAuthLogin(
     if (machineMode) {
       printEnvelope(ok({ email, expiresAt: session.expiresAt }));
     } else {
-      process.stdout.write(`${green("✓")} Sesión iniciada como ${bold(email)}.\n`);
+      process.stdout.write(
+        `${green("✓")} Sesión iniciada como ${bold(email)}.\n`,
+      );
       process.stdout.write(`${dim(`Vence: ${session.expiresAt}`)}\n`);
     }
     return 0;
   } catch (err) {
     const apiError =
-      err instanceof ApiError ? err : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+      err instanceof ApiError
+        ? err
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }
@@ -99,15 +107,22 @@ export function runAuthStatus(machineMode: boolean): number {
       ? "La sesión venció. Corré `butaca auth login`."
       : "No hay sesión. Corré `butaca auth login`.";
     const code = config ? "AUTH_EXPIRED" : "AUTH_REQUIRED";
-    return reportError(machineMode, new ApiError(code, "No hay sesión activa", hint));
+    return reportError(
+      machineMode,
+      new ApiError(code, "No hay sesión activa", hint),
+    );
   }
 
   if (machineMode) {
-    printEnvelope(ok({ email: session.config.email, expiresAt: session.session.expiresAt }));
+    printEnvelope(
+      ok({ email: session.config.email, expiresAt: session.session.expiresAt }),
+    );
     return 0;
   }
 
-  process.stdout.write(`${green("✓")} Sesión activa como ${bold(session.config.email)}.\n`);
+  process.stdout.write(
+    `${green("✓")} Sesión activa como ${bold(session.config.email)}.\n`,
+  );
   process.stdout.write(`${dim(`Vence: ${session.session.expiresAt}`)}\n`);
   return 0;
 }

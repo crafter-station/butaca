@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { esVentaSuspendida, extractTransIdTemp, pricesQueryParams } from "../src/api-auth.js";
+import {
+  esVentaSuspendida,
+  extractTransIdTemp,
+  pricesQueryParams,
+} from "../src/api-auth.js";
 
 // Los dos bugs del segundo uso real. Ninguno de los 159 tests que había los
 // cubría porque son de integración con el upstream, no de shape de datos.
@@ -20,7 +24,9 @@ describe("extractTransIdTemp", () => {
   // El BFF mezcla convenciones: get-prices y order-tickets responden `data`,
   // order-get-map responde `Data`. El código leía solo `Data` y se rompía.
   it("acepta la respuesta con data minúscula", () => {
-    expect(extractTransIdTemp({ data: { transIdTemp: 20012806088 } })).toBe(20012806088);
+    expect(extractTransIdTemp({ data: { transIdTemp: 20012806088 } })).toBe(
+      20012806088,
+    );
   });
 
   it("acepta la respuesta con Data mayúscula", () => {

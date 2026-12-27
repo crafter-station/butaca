@@ -1,6 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { ApiError } from "../src/api.js";
-import { buildTicketList, resolveSeats, toHoldSeatEntries, etiquetasPedidas } from "../src/commands/reservar.js";
+import {
+  buildTicketList,
+  resolveSeats,
+  toHoldSeatEntries,
+  etiquetasPedidas,
+} from "../src/commands/reservar.js";
 import { parseSeatMap, renderSeatMap } from "../src/seat-map.js";
 import type { PriceCategory, RawSeatMapResponse } from "../src/api-auth.js";
 import fixture from "./fixtures/seat-map.json" with { type: "json" };
@@ -87,7 +92,12 @@ describe("toHoldSeatEntries: order-set-seats recibe la coordenada original, no l
     const entries = toHoldSeatEntries(resolved, "0000000001", "1");
 
     expect(entries).toEqual([
-      { areaCatCode: "0000000001", areaNumber: "1", gridSeatRowId: "2", gridSeatNumber: "6" },
+      {
+        areaCatCode: "0000000001",
+        areaNumber: "1",
+        gridSeatRowId: "2",
+        gridSeatNumber: "6",
+      },
     ]);
   });
 
@@ -97,7 +107,9 @@ describe("toHoldSeatEntries: order-set-seats recibe la coordenada original, no l
 
     for (const { seat } of resolved) {
       const entry = entries.find(
-        (e) => e.gridSeatRowId === seat.gridRow && e.gridSeatNumber === seat.gridNumber,
+        (e) =>
+          e.gridSeatRowId === seat.gridRow &&
+          e.gridSeatNumber === seat.gridNumber,
       );
       expect(entry).toBeDefined();
     }
@@ -107,7 +119,9 @@ describe("toHoldSeatEntries: order-set-seats recibe la coordenada original, no l
     // (6). Si `toHoldSeatEntries` alguna vez tomara la posición dibujada en
     // vez de `seat.gridNumber`, este test lo detectaría.
     const drawing = renderSeatMap(seatMap, { color: false });
-    const lineaA = drawing.split("\n").find((l) => l.trimStart().startsWith("A "));
+    const lineaA = drawing
+      .split("\n")
+      .find((l) => l.trimStart().startsWith("A "));
     if (!lineaA) throw new Error("no se encontró la fila A dibujada");
     const primeraGlifoA = lineaA.trim().split(/\s+/)[1];
     expect(primeraGlifoA).toBe("·"); // A1, DISPONIBLE, dibujado primero
@@ -139,8 +153,22 @@ describe("etiquetasPedidas: --asignada", () => {
         code: "0000000001",
         number: "1",
         seats: [
-          { row: "14", number: "8", gridRow: "2", gridNumber: "1", status: "AUTO_ASIGNADA", statusId: 5 },
-          { row: "2", number: "30", gridRow: "3", gridNumber: "2", status: "DISPONIBLE", statusId: 0 },
+          {
+            row: "14",
+            number: "8",
+            gridRow: "2",
+            gridNumber: "1",
+            status: "AUTO_ASIGNADA",
+            statusId: 5,
+          },
+          {
+            row: "2",
+            number: "30",
+            gridRow: "3",
+            gridNumber: "2",
+            status: "DISPONIBLE",
+            statusId: 0,
+          },
         ],
       },
     ],
@@ -149,11 +177,15 @@ describe("etiquetasPedidas: --asignada", () => {
   } as unknown as Parameters<typeof etiquetasPedidas>[1];
 
   it("resuelve la preasignada de la orden en curso", () => {
-    expect(etiquetasPedidas({ asientos: [], asignada: true }, mapa)).toEqual(["14-8"]);
+    expect(etiquetasPedidas({ asientos: [], asignada: true }, mapa)).toEqual([
+      "14-8",
+    ]);
   });
 
   it("sin el flag devuelve lo que pidió el usuario", () => {
-    expect(etiquetasPedidas({ asientos: ["2-30"], asignada: false }, mapa)).toEqual(["2-30"]);
+    expect(
+      etiquetasPedidas({ asientos: ["2-30"], asignada: false }, mapa),
+    ).toEqual(["2-30"]);
   });
 
   it("falla con hint si la orden no trajo preasignada", () => {
@@ -161,8 +193,13 @@ describe("etiquetasPedidas: --asignada", () => {
     if (!area) throw new Error("fixture sin área");
     const libre = area.seats[1];
     if (!libre) throw new Error("fixture sin butaca libre");
-    const sinAuto = { ...mapa, areas: [{ ...area, seats: [libre] }] } as typeof mapa;
-    expect(() => etiquetasPedidas({ asientos: [], asignada: true }, sinAuto)).toThrow(/no preasignó/);
+    const sinAuto = {
+      ...mapa,
+      areas: [{ ...area, seats: [libre] }],
+    } as typeof mapa;
+    expect(() =>
+      etiquetasPedidas({ asientos: [], asignada: true }, sinAuto),
+    ).toThrow(/no preasignó/);
   });
 
   // La preasignada no es reservable pidiéndola por número: el que ve el usuario
@@ -172,6 +209,8 @@ describe("etiquetasPedidas: --asignada", () => {
   it("solo con permitirAsignada pasa el estado 5", () => {
     const areas = mapa.areas;
     expect(() => resolveSeats(["14-8"], areas)).toThrow(/no está disponible/);
-    expect(resolveSeats(["14-8"], areas, true).map((r) => r.label)).toEqual(["14-8"]);
+    expect(resolveSeats(["14-8"], areas, true).map((r) => r.label)).toEqual([
+      "14-8",
+    ]);
   });
 });

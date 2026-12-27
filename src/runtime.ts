@@ -36,8 +36,9 @@ export function isBun(): boolean {
 /** Nombre del runtime activo, para mensajes de error. */
 export function runtimeName(): string {
   if (isBun()) return "Bun";
-  const versions = (globalThis as { process?: { versions?: Record<string, string> } }).process
-    ?.versions;
+  const versions = (
+    globalThis as { process?: { versions?: Record<string, string> } }
+  ).process?.versions;
   if (versions?.node) return `Node ${versions.node}`;
   return "este runtime";
 }

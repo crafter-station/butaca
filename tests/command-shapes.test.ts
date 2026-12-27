@@ -14,7 +14,8 @@ const FLAGS: Flags = {
   noCache: false,
   todas: false,
   todos: false,
-  open: false, numeros: false,
+  open: false,
+  numeros: false,
   help: false,
   version: false,
   fields: null,
@@ -36,7 +37,10 @@ afterEach(() => {
   process.stdout.write = originalWrite;
 });
 
-function readEnvelope(): { ok: boolean; error?: { code: string; message: string; hint: string } } {
+function readEnvelope(): {
+  ok: boolean;
+  error?: { code: string; message: string; hint: string };
+} {
   return JSON.parse(captured.join(""));
 }
 
@@ -89,7 +93,15 @@ describe("butaca butacas: shape JSON, sin red", () => {
 describe("butaca reservar: shape JSON, sin red", () => {
   it("sin --asientos, BAD_INPUT antes de tocar la red", async () => {
     const code = await runReservar(
-      { sessionId: "159037", cine: "palermo", asientos: [], asignada: false, orden: null, dryRun: false, yes: true },
+      {
+        sessionId: "159037",
+        cine: "palermo",
+        asientos: [],
+        asignada: false,
+        orden: null,
+        dryRun: false,
+        yes: true,
+      },
       FLAGS,
       true,
     );
@@ -129,7 +141,9 @@ describe("schema cubre todos los comandos (regresión)", () => {
       siteUrl: null,
     });
     const schema = SCHEMAS.butacas as { shape: Record<string, unknown> };
-    expect(Object.keys(payload).sort()).toEqual(Object.keys(schema.shape).sort());
+    expect(Object.keys(payload).sort()).toEqual(
+      Object.keys(schema.shape).sort(),
+    );
   });
 
   it("cada schema declara su versión y su shape", () => {

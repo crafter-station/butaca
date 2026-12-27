@@ -58,7 +58,10 @@ export function setNoCache(on: boolean): void {
   bustCache = on;
 }
 
-async function request<T>(path: string, params?: Record<string, string>): Promise<T> {
+async function request<T>(
+  path: string,
+  params?: Record<string, string>,
+): Promise<T> {
   const url = new URL(`${BASE_URL}${path}`);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
@@ -166,24 +169,36 @@ export async function fetchTheaters(): Promise<RawTheater[]> {
   return body.data;
 }
 
-export async function fetchMovies(theaterId?: string): Promise<RawCarteleraMovie[]> {
+export async function fetchMovies(
+  theaterId?: string,
+): Promise<RawCarteleraMovie[]> {
   const params = theaterId ? { theater: theaterId } : undefined;
-  const body = await request<RawListResponse<RawCarteleraMovie>>("/cinema/movies", params);
+  const body = await request<RawListResponse<RawCarteleraMovie>>(
+    "/cinema/movies",
+    params,
+  );
   return body.data;
 }
 
-export async function fetchMovieBySlug(slug: string): Promise<RawCarteleraMovie> {
+export async function fetchMovieBySlug(
+  slug: string,
+): Promise<RawCarteleraMovie> {
   const body = await request<RawItemResponse<RawCarteleraMovie>>(
     `/cinema/movies/slug/${encodeURIComponent(slug)}`,
   );
   return body.data;
 }
 
-export async function fetchShowtimesByTheater(theaterIds: string): Promise<RawShowtime[]> {
-  const body = await request<RawListResponse<RawShowtime>>("/cinema/showtimes", {
-    theater: theaterIds,
-    _t: String(Date.now()),
-  });
+export async function fetchShowtimesByTheater(
+  theaterIds: string,
+): Promise<RawShowtime[]> {
+  const body = await request<RawListResponse<RawShowtime>>(
+    "/cinema/showtimes",
+    {
+      theater: theaterIds,
+      _t: String(Date.now()),
+    },
+  );
   return body.data;
 }
 
@@ -191,11 +206,14 @@ export async function fetchShowtimesByMovie(
   movieCorporateId: string,
   theaterIds: string,
 ): Promise<RawShowtime[]> {
-  const body = await request<RawListResponse<RawShowtime>>("/cinema/showtimes", {
-    movieCorporateId,
-    theater: theaterIds,
-    _t: String(Date.now()),
-  });
+  const body = await request<RawListResponse<RawShowtime>>(
+    "/cinema/showtimes",
+    {
+      movieCorporateId,
+      theater: theaterIds,
+      _t: String(Date.now()),
+    },
+  );
   return body.data;
 }
 

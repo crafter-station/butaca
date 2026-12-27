@@ -12,7 +12,13 @@ import type { Provider } from "../providers.js";
 import { formatLocalDateTime, parseSessionDateTime } from "../datetime.js";
 import { escapeText } from "../escape.js";
 import { sparkline } from "@crafter/charts";
-import { applyFields, ok, printEnvelope, renderTable, reportError } from "../format.js";
+import {
+  applyFields,
+  ok,
+  printEnvelope,
+  renderTable,
+  reportError,
+} from "../format.js";
 import { linkCartelera, linkCorto, linkPelicula, openUrl } from "../links.js";
 import {
   barraOcupacion,
@@ -65,7 +71,15 @@ export function toFuncion(raw: RawShowtime): Funcion {
 
 // Ordena por displayDate (ISO, ordena bien) y no por dateTime (DD/MM/YYYY, que
 // ordenaría 01/08 antes que 27/07).
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const DIAS = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+];
 const MESES = [
   "ene",
   "feb",
@@ -119,7 +133,8 @@ export function sparklineDelDia(funciones: Funcion[]): string | null {
   for (const f of funciones) {
     const hora = f.dateTime.slice(-5, -3);
     const prev = franjas.get(hora) ?? { vendido: 0, n: 0 };
-    const vendido = f.seats.capacity > 0 ? 1 - f.seats.available / f.seats.capacity : 0;
+    const vendido =
+      f.seats.capacity > 0 ? 1 - f.seats.available / f.seats.capacity : 0;
     franjas.set(hora, { vendido: prev.vendido + vendido, n: prev.n + 1 });
   }
 
@@ -195,7 +210,11 @@ export function agruparPorPelicula(
         // comando que lo consume, no como "sessionId" pelado.
         butacas: dim(f.sessionId),
         sala: dim(`sala ${f.theater.room}`),
-        formato: variaFormato ? (f.format === "2D" ? dim(f.format) : blue(f.format)) : "",
+        formato: variaFormato
+          ? f.format === "2D"
+            ? dim(f.format)
+            : blue(f.format)
+          : "",
         idioma: variaIdioma ? dim(f.language) : "",
         libres: `${f.seats.available}${dim(`/${f.seats.capacity}`)}`,
         "": barraOcupacion(f.seats.available, f.seats.capacity),
@@ -228,17 +247,26 @@ export function matchesFecha(funcion: Funcion, fecha: string | null): boolean {
   return funcion.displayDate === fecha;
 }
 
-export function matchesFormato(funcion: Funcion, formato: string | null): boolean {
+export function matchesFormato(
+  funcion: Funcion,
+  formato: string | null,
+): boolean {
   if (!formato) return true;
   return funcion.format.toUpperCase() === formato.toUpperCase();
 }
 
-export function matchesIdioma(funcion: Funcion, idioma: string | null): boolean {
+export function matchesIdioma(
+  funcion: Funcion,
+  idioma: string | null,
+): boolean {
   if (!idioma) return true;
   return funcion.language.toUpperCase() === idioma.toUpperCase();
 }
 
-export function matchesLibres(funcion: Funcion, libres: number | null): boolean {
+export function matchesLibres(
+  funcion: Funcion,
+  libres: number | null,
+): boolean {
   if (libres === null) return true;
   return funcion.seats.available >= libres;
 }
@@ -352,13 +380,17 @@ async function runFuncionesGraphql(
     // recortar un pedido específico.
     const acotoElUsuario = options.fecha !== null || options.peli !== null;
     const necesitaButacas =
-      options.libres !== null || acotoElUsuario || aConsultar.length <= BUTACAS_MAX_LOOKUPS;
+      options.libres !== null ||
+      acotoElUsuario ||
+      aConsultar.length <= BUTACAS_MAX_LOOKUPS;
     if (necesitaButacas) {
       const conButacas = await completarButacas(provider, aConsultar);
       const porId = new Map(conButacas.map((f) => [f.sessionId, f]));
       funciones = funciones
         .map((f) => porId.get(f.sessionId) ?? f)
-        .filter((f) => (porId.has(f.sessionId) ? matchesLibres(f, options.libres) : true));
+        .filter((f) =>
+          porId.has(f.sessionId) ? matchesLibres(f, options.libres) : true,
+        );
     }
 
     if (machineMode) {
@@ -372,7 +404,9 @@ async function runFuncionesGraphql(
 
     const acotar = !options.fecha && !flags.todas;
     const primerDia = funciones[0]?.displayDate;
-    const visibles = acotar ? funciones.filter((f) => f.displayDate === primerDia) : funciones;
+    const visibles = acotar
+      ? funciones.filter((f) => f.displayDate === primerDia)
+      : funciones;
 
     const out: string[] = [];
     if (acotar && primerDia) {
@@ -380,12 +414,26 @@ async function runFuncionesGraphql(
     }
 
     if (flags.fields) {
-      out.push(renderTable(visibles as unknown as Array<Record<string, unknown>>, flags.fields));
+      out.push(
+        renderTable(
+          visibles as unknown as Array<Record<string, unknown>>,
+          flags.fields,
+        ),
+      );
     } else {
       // Los ids de película de Cinépolis ya son slugs legibles, así que el mapa
       // de slugs es la identidad y no hace falta resolverlo con otra llamada.
-      const slugs = new Map(visibles.map((f) => [f.movie.corporateId, f.movie.corporateId]));
-      out.push(agruparPorPelicula(visibles, slugs, options.cine, options.peli !== null));
+      const slugs = new Map(
+        visibles.map((f) => [f.movie.corporateId, f.movie.corporateId]),
+      );
+      out.push(
+        agruparPorPelicula(
+          visibles,
+          slugs,
+          options.cine,
+          options.peli !== null,
+        ),
+      );
     }
 
     if (!necesitaButacas) {
@@ -411,7 +459,9 @@ async function runFuncionesGraphql(
         `\n${dim(r.opened ? `Abriendo ${linkCorto(destino)}` : `Abrilo vos: ${linkCorto(destino)}`)}`,
       );
     } else {
-      out.push(`\n${dim(`Comprar: ${linkCorto(destino)}`)}  ${dim(italic("--open lo abre"))}`);
+      out.push(
+        `\n${dim(`Comprar: ${linkCorto(destino)}`)}  ${dim(italic("--open lo abre"))}`,
+      );
     }
 
     process.stdout.write(`${out.join("\n")}\n`);
@@ -420,7 +470,11 @@ async function runFuncionesGraphql(
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }
@@ -474,7 +528,9 @@ export async function runFunciones(
           new ApiError(
             "NOT_FOUND",
             `No existe la película "${options.peli}" en el cine "${options.cine}"`,
-            "Corré `butaca cartelera --cine " + options.cine + "` para ver el slug correcto.",
+            "Corré `butaca cartelera --cine " +
+              options.cine +
+              "` para ver el slug correcto.",
           ),
         );
       }
@@ -517,7 +573,9 @@ export async function runFunciones(
     // JSON sigue devolviendo todo; acá se recorta y se dice cuánto quedó afuera.
     const acotar = !options.fecha && !flags.todas;
     const primerDia = funciones[0]?.displayDate;
-    const visibles = acotar ? funciones.filter((f) => f.displayDate === primerDia) : funciones;
+    const visibles = acotar
+      ? funciones.filter((f) => f.displayDate === primerDia)
+      : funciones;
     const ocultas = funciones.length - visibles.length;
 
     const out: string[] = [];
@@ -535,7 +593,14 @@ export async function runFunciones(
     } else {
       // El título se repetía hasta 14 veces y era la columna más ancha.
       // Agrupado, el nombre va una vez y las funciones quedan por horario.
-      out.push(agruparPorPelicula(visibles, slugs, options.cine, options.peli !== null));
+      out.push(
+        agruparPorPelicula(
+          visibles,
+          slugs,
+          options.cine,
+          options.peli !== null,
+        ),
+      );
     }
 
     const spark = sparklineDelDia(visibles);
@@ -553,7 +618,10 @@ export async function runFunciones(
     // butacas, porque el ejemplo tiene que existir aunque no sea comprable.
     const sugerida =
       conButacas
-        .map((f) => ({ f, t: Date.parse(`${f.displayDate}T${f.dateTime.slice(-5)}:00`) }))
+        .map((f) => ({
+          f,
+          t: Date.parse(`${f.displayDate}T${f.dateTime.slice(-5)}:00`),
+        }))
         .filter((x) => Number.isFinite(x.t) && x.t >= ahora)
         .sort((a, b) => a.t - b.t)[0]?.f ??
       conButacas[0] ??
@@ -566,7 +634,9 @@ export async function runFunciones(
 
     // Comprar se hace en el sitio: el CLI deja el link con el cine ya elegido.
     // `?cine=` está verificado, `?fecha=` se ignora del lado de ellos.
-    const primerPeli = visibles[0] ? slugs.get(visibles[0].movie.corporateId) : undefined;
+    const primerPeli = visibles[0]
+      ? slugs.get(visibles[0].movie.corporateId)
+      : undefined;
     const destino = primerPeli
       ? linkPelicula(primerPeli, options.cine)
       : linkCartelera(options.cine);
@@ -576,7 +646,9 @@ export async function runFunciones(
         `\n${dim(r.opened ? `Abriendo ${linkCorto(destino)}` : `Abrilo vos: ${linkCorto(destino)}`)}`,
       );
     } else {
-      out.push(`\n${dim(`Comprar: ${linkCorto(destino)}`)}  ${dim(italic("--open lo abre"))}`);
+      out.push(
+        `\n${dim(`Comprar: ${linkCorto(destino)}`)}  ${dim(italic("--open lo abre"))}`,
+      );
     }
 
     if (ocultas > 0) {
@@ -595,7 +667,11 @@ export async function runFunciones(
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

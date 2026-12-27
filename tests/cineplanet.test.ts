@@ -347,7 +347,13 @@ describe("salida humana de Cineplanet", () => {
     for (const char of FORBIDDEN) expect(result.out.includes(char)).toBe(false);
 
     const cartelera = await withFetch(request, () =>
-      capture(() => runCineplanet(args({ command: "cartelera" }), "cp-centro-civico", false)),
+      capture(() =>
+        runCineplanet(
+          args({ command: "cartelera" }),
+          "cp-centro-civico",
+          false,
+        ),
+      ),
     );
     expect(cartelera.code).toBe(0);
     expect(cartelera.out).toContain("Clayface");
@@ -396,7 +402,9 @@ describe("salida humana de Cineplanet", () => {
     });
 
     expect(() =>
-      normalizeCpSeats(withRows([{ PhysicalName: "A", Seats: [seat(5000, 0)] }])),
+      normalizeCpSeats(
+        withRows([{ PhysicalName: "A", Seats: [seat(5000, 0)] }]),
+      ),
     ).toThrow("posiciones válidas");
     expect(() =>
       normalizeCpSeats(withRows([{ PhysicalName: "A", Seats: [seat(0, -1)] }])),
@@ -427,7 +435,13 @@ describe("salida humana de Cineplanet", () => {
       requests += 1;
       return new Response(null, { status: 200 });
     }) as unknown as typeof fetch;
-    for (const command of ["auth", "elegir", "reservar", "estrenos", "config"]) {
+    for (const command of [
+      "auth",
+      "elegir",
+      "reservar",
+      "estrenos",
+      "config",
+    ]) {
       const result = await withFetch(counting, () =>
         capture(() => runCineplanet(args({ command }), null, false)),
       );
@@ -632,9 +646,7 @@ describe("salida humana de Cineplanet", () => {
       (seat: { label: string }) => seat.label,
     );
     const line =
-      human.out
-        .split("\n")
-        .find((item) => item.startsWith("Sugeridas:")) ?? "";
+      human.out.split("\n").find((item) => item.startsWith("Sugeridas:")) ?? "";
     expect(line.replace("Sugeridas: ", "").split(", ")).toEqual(
       labels.map(cleanTerminalText),
     );

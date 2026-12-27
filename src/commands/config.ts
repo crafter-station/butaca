@@ -18,14 +18,21 @@ function esClave(v: string): v is Clave {
  * fricción diaria más obvia del CLI. El flag sigue ganando sobre lo guardado,
  * así que un script no queda a merced de la configuración de quien lo corre.
  */
-export function runConfig(accion: string | null, clave: string | null, valor: string | null, machineMode: boolean): number {
+export function runConfig(
+  accion: string | null,
+  clave: string | null,
+  valor: string | null,
+  machineMode: boolean,
+): number {
   if (accion === null || accion === "get" || accion === "list") {
     const prefs = loadPrefs();
     if (machineMode) {
       printEnvelope(ok({ ...prefs, path: prefsPath() }));
       return 0;
     }
-    const filas = CLAVES.map((k) => `  ${bold(k.padEnd(8))}${prefs[k] ?? dim("(sin definir)")}`);
+    const filas = CLAVES.map(
+      (k) => `  ${bold(k.padEnd(8))}${prefs[k] ?? dim("(sin definir)")}`,
+    );
     process.stdout.write(`${filas.join("\n")}\n\n${dim(prefsPath())}\n`);
     return 0;
   }
@@ -33,14 +40,22 @@ export function runConfig(accion: string | null, clave: string | null, valor: st
   if (accion !== "set" && accion !== "unset") {
     return reportError(
       machineMode,
-      new ApiError("BAD_INPUT", `config no conoce la acción "${accion}"`, "Usá: butaca config set|unset|get"),
+      new ApiError(
+        "BAD_INPUT",
+        `config no conoce la acción "${accion}"`,
+        "Usá: butaca config set|unset|get",
+      ),
     );
   }
 
   if (!clave || !esClave(clave)) {
     return reportError(
       machineMode,
-      new ApiError("BAD_INPUT", `config no conoce la clave "${clave ?? ""}"`, `Claves: ${CLAVES.join(", ")}`),
+      new ApiError(
+        "BAD_INPUT",
+        `config no conoce la clave "${clave ?? ""}"`,
+        `Claves: ${CLAVES.join(", ")}`,
+      ),
     );
   }
 
@@ -54,7 +69,11 @@ export function runConfig(accion: string | null, clave: string | null, valor: st
   if (!valor) {
     return reportError(
       machineMode,
-      new ApiError("BAD_INPUT", `config set ${clave} necesita un valor`, `Ejemplo: butaca config set ${clave} palermo`),
+      new ApiError(
+        "BAD_INPUT",
+        `config set ${clave} necesita un valor`,
+        `Ejemplo: butaca config set ${clave} palermo`,
+      ),
     );
   }
 
@@ -66,7 +85,9 @@ export function runConfig(accion: string | null, clave: string | null, valor: st
       new ApiError(
         "BAD_INPUT",
         `No conozco la cadena "${valor}"`,
-        `Disponibles: ${listProviders().map((p) => p.id).join(", ")}. Vé la lista con \`butaca cadenas\`.`,
+        `Disponibles: ${listProviders()
+          .map((p) => p.id)
+          .join(", ")}. Vé la lista con \`butaca cadenas\`.`,
       ),
     );
   }

@@ -3,13 +3,24 @@ import { stdin, stdout } from "node:process";
 import { ApiError, fetchTheaters } from "../api.js";
 import { resolveFuncion } from "./butacas.js";
 import { linkCartelera, linkPelicula } from "../links.js";
-import { buildTicketList, fetchPrices, fetchSeatMap, holdSeats, openOrder } from "../api-auth.js";
+import {
+  buildTicketList,
+  fetchPrices,
+  fetchSeatMap,
+  holdSeats,
+  openOrder,
+} from "../api-auth.js";
 import type { HoldSeatEntry, TicketListEntry } from "../api-auth.js";
 import { auditPending, auditResolve, newAuditId } from "../audit-log.js";
 import { currentSession } from "../auth.js";
 import { ok, printEnvelope, reportError } from "../format.js";
 import type { Flags } from "../format.js";
-import { findSeatByLabel, isAvailableStatus, parseSeatLabel, parseSeatMap } from "../seat-map.js";
+import {
+  findSeatByLabel,
+  isAvailableStatus,
+  parseSeatLabel,
+  parseSeatMap,
+} from "../seat-map.js";
 import type { Seat, SeatMap } from "../seat-map.js";
 import { amber, bold, dim, green, italic } from "../style.js";
 
@@ -54,7 +65,10 @@ export function needsInteractiveConfirmation(opts: {
  * tipeó. Confirmar sobre el input sería confirmar su typo: acá cada butaca ya
  * está resuelta contra la sala real, con su estado.
  */
-export function previewReserva(seats: ResolvedSeat[], sessionId: string): string {
+export function previewReserva(
+  seats: ResolvedSeat[],
+  sessionId: string,
+): string {
   const filas = seats.map((s) => {
     const etiqueta = `${s.seat.row}-${s.seat.number}`;
     return `  ${bold(etiqueta)}  ${dim(`fila ${s.seat.row}, asiento ${s.seat.number}`)}  ${green(s.seat.status.toLowerCase())}`;
@@ -76,7 +90,11 @@ export function resolveSeats(
   // camino que la resuelve desde adentro, así que es el único que la permite.
   permitirAsignada = false,
 ): ResolvedSeat[] {
-  const seatMap = { areas, summary: { total: 0, available: 0, accessible: 0, broken: 0 }, screen: { rows: 0, columns: 0 } };
+  const seatMap = {
+    areas,
+    summary: { total: 0, available: 0, accessible: 0, broken: 0 },
+    screen: { rows: 0, columns: 0 },
+  };
   const resolved: ResolvedSeat[] = [];
   const problems: string[] = [];
 
@@ -91,7 +109,10 @@ export function resolveSeats(
       problems.push(`"${label}" no existe en el mapa de esta función`);
       continue;
     }
-    if (!isAvailableStatus(seat.statusId) && !(permitirAsignada && seat.statusId === 5)) {
+    if (
+      !isAvailableStatus(seat.statusId) &&
+      !(permitirAsignada && seat.statusId === 5)
+    ) {
       problems.push(`"${label}" no está disponible (estado: ${seat.status})`);
       continue;
     }
@@ -172,12 +193,21 @@ async function abrirOReusar(
 ): Promise<{ transIdTemp: number }> {
   if (options.orden !== null) return { transIdTemp: options.orden };
   return openOrder(
-    { sessionId: options.sessionId, cinemaId, memberId: session.session.memberId, ticketList },
+    {
+      sessionId: options.sessionId,
+      cinemaId,
+      memberId: session.session.memberId,
+      ticketList,
+    },
     session.session.memberSessionId,
   );
 }
 
-export async function runReservar(options: ReservarOptions, _flags: Flags, machineMode: boolean): Promise<number> {
+export async function runReservar(
+  options: ReservarOptions,
+  _flags: Flags,
+  machineMode: boolean,
+): Promise<number> {
   try {
     if (options.asientos.length === 0 && !options.asignada) {
       return reportError(
@@ -194,7 +224,11 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     if (!session) {
       return reportError(
         machineMode,
-        new ApiError("AUTH_REQUIRED", "No hay sesión activa", "Corré `butaca auth login`."),
+        new ApiError(
+          "AUTH_REQUIRED",
+          "No hay sesión activa",
+          "Corré `butaca auth login`.",
+        ),
       );
     }
 
@@ -229,7 +263,11 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     // cuidadoso. Peor: acostumbra a pasarla, que es lo que el gate quiere evitar.
     if (
       !options.dryRun &&
-      needsInteractiveConfirmation({ yes: options.yes, machineMode, stdinIsTty: Boolean(stdin.isTTY) })
+      needsInteractiveConfirmation({
+        yes: options.yes,
+        machineMode,
+        stdinIsTty: Boolean(stdin.isTTY),
+      })
     ) {
       return reportError(
         machineMode,
@@ -259,9 +297,19 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     const commandStr = `butaca reservar ${options.sessionId} --cine ${options.cine} --asientos ${options.asientos.join(",")}`;
 
     if (options.dryRun) {
-      auditPending({ id: auditId, kind: "order.dry-run", command: commandStr, meta: { sessionId: options.sessionId } });
+      auditPending({
+        id: auditId,
+        kind: "order.dry-run",
+        command: commandStr,
+        meta: { sessionId: options.sessionId },
+      });
       const opened = await abrirOReusar(options, cinemaId, ticketList, session);
-      const rawMap = await fetchSeatMap(cinemaId, opened.transIdTemp, options.sessionId, session.session.memberSessionId);
+      const rawMap = await fetchSeatMap(
+        cinemaId,
+        opened.transIdTemp,
+        options.sessionId,
+        session.session.memberSessionId,
+      );
       const seatMap = parseSeatMap(rawMap);
       const pedidos = etiquetasPedidas(options, seatMap);
       const resolved = resolveSeats(pedidos, seatMap.areas, options.asignada);
@@ -273,7 +321,10 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
       const payload = {
         wouldHold: true,
         transIdTemp: opened.transIdTemp,
-        seats: resolved.map((r) => ({ row: r.seat.row, number: r.seat.number })),
+        seats: resolved.map((r) => ({
+          row: r.seat.row,
+          number: r.seat.number,
+        })),
       };
       if (machineMode) {
         printEnvelope(ok(payload));
@@ -285,7 +336,12 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
       return 0;
     }
 
-    auditPending({ id: auditId, kind: "order.hold", command: commandStr, meta: { sessionId: options.sessionId } });
+    auditPending({
+      id: auditId,
+      kind: "order.hold",
+      command: commandStr,
+      meta: { sessionId: options.sessionId },
+    });
 
     let held: Awaited<ReturnType<typeof holdSeats>>;
     let transIdTemp: number;
@@ -293,27 +349,45 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
       const opened = await abrirOReusar(options, cinemaId, ticketList, session);
       transIdTemp = opened.transIdTemp;
 
-      const rawMap = await fetchSeatMap(cinemaId, transIdTemp, options.sessionId, session.session.memberSessionId);
+      const rawMap = await fetchSeatMap(
+        cinemaId,
+        transIdTemp,
+        options.sessionId,
+        session.session.memberSessionId,
+      );
       const seatMap = parseSeatMap(rawMap);
       const pedidos = etiquetasPedidas(options, seatMap);
       const resolved = resolveSeats(pedidos, seatMap.areas, options.asignada);
       const firstArea = seatMap.areas[0];
       if (!firstArea) {
-        throw new ApiError("ORDER_FAILED", "El mapa de asientos no trajo ninguna área", "Reportá este error si persiste.");
+        throw new ApiError(
+          "ORDER_FAILED",
+          "El mapa de asientos no trajo ninguna área",
+          "Reportá este error si persiste.",
+        );
       }
 
       // El preview va acá y no antes: recién con el mapa en mano se sabe qué
       // butacas son de verdad. Confirmar sobre lo que el usuario tipeó sería
       // confirmar su typo.
       if (!machineMode) {
-        process.stdout.write(`\n${previewReserva(resolved, options.sessionId)}\n`);
+        process.stdout.write(
+          `\n${previewReserva(resolved, options.sessionId)}\n`,
+        );
         if (!options.yes) {
           const rl = createInterface({ input: stdin, output: stdout });
           try {
             const answer = await rl.question("¿Confirmar reserva? [y/N] ");
-            if (answer.trim().toLowerCase() !== "y" && answer.trim().toLowerCase() !== "yes") {
-              process.stdout.write(`Cancelado. ${dim(`Para saltear esta pregunta: ${commandStr} --yes`)}\n`);
-              auditResolve(auditId, "order.hold", commandStr, "ok", { cancelled: true });
+            if (
+              answer.trim().toLowerCase() !== "y" &&
+              answer.trim().toLowerCase() !== "yes"
+            ) {
+              process.stdout.write(
+                `Cancelado. ${dim(`Para saltear esta pregunta: ${commandStr} --yes`)}\n`,
+              );
+              auditResolve(auditId, "order.hold", commandStr, "ok", {
+                cancelled: true,
+              });
               return 0;
             }
           } finally {
@@ -332,7 +406,10 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
         session.session.memberSessionId,
       );
 
-      auditResolve(auditId, "order.hold", commandStr, "ok", { transIdTemp, seats: options.asientos });
+      auditResolve(auditId, "order.hold", commandStr, "ok", {
+        transIdTemp,
+        seats: options.asientos,
+      });
     } catch (err) {
       auditResolve(auditId, "order.hold", commandStr, "error", {
         message: err instanceof Error ? err.message : String(err),
@@ -352,7 +429,9 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     // lugar donde volver a elegir, no la continuación de esta reserva. Prometer
     // "completá el pago acá" era falso y hacía perder la butaca ya tomada.
     const funcion = await resolveFuncion(cinemaId, options.sessionId);
-    const siteUrl = funcion?.slug ? linkPelicula(funcion.slug, options.cine) : linkCartelera(options.cine);
+    const siteUrl = funcion?.slug
+      ? linkPelicula(funcion.slug, options.cine)
+      : linkCartelera(options.cine);
     const payload = {
       transIdTemp,
       seats: options.asientos.map((label) => {
@@ -369,7 +448,10 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     if (machineMode) {
       printEnvelope(ok(payload));
     } else {
-      const asientos = options.asientos.length > 0 ? options.asientos.join(", ") : "la preasignada";
+      const asientos =
+        options.asientos.length > 0
+          ? options.asientos.join(", ")
+          : "la preasignada";
       process.stdout.write(
         `${green("✓")} Reservado: ${bold(asientos)} ${dim(`(orden ${transIdTemp})`)}\n` +
           `${dim("El pago se hace en el sitio y esta orden no se puede continuar ahí:")}\n` +
@@ -380,7 +462,13 @@ export async function runReservar(options: ReservarOptions, _flags: Flags, machi
     return 0;
   } catch (err) {
     const apiError =
-      err instanceof ApiError ? err : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+      err instanceof ApiError
+        ? err
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

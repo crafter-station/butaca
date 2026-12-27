@@ -6,11 +6,15 @@ import { linkCartelera, linkCorto, linkPelicula } from "../src/links.js";
 // con ?cine=palermo o ?cine=quilmes queda en 1 y el botón nombra ese cine.
 describe("links verificados", () => {
   it("cartelera lleva el slug del cine en la ruta", () => {
-    expect(linkCartelera("palermo")).toBe("https://www.cinemark.com.ar/cartelera/palermo");
+    expect(linkCartelera("palermo")).toBe(
+      "https://www.cinemark.com.ar/cartelera/palermo",
+    );
   });
 
   it("pelicula sin cine no arrastra query", () => {
-    expect(linkPelicula("la-odisea")).toBe("https://www.cinemark.com.ar/pelicula/la-odisea");
+    expect(linkPelicula("la-odisea")).toBe(
+      "https://www.cinemark.com.ar/pelicula/la-odisea",
+    );
   });
 
   it("pelicula con cine preselecciona por query", () => {
