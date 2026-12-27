@@ -65,7 +65,9 @@ describe("parseSeatMap", () => {
     const seatMap = parseSeatMap(raw);
     const area = seatMap.areas[0];
     if (!area) throw new Error("fixture sin área");
-    const accesibles = area.seats.filter((s) => s.status === "OBESIDAD" || s.status === "SILLA_DE_RUEDAS");
+    const accesibles = area.seats.filter(
+      (s) => s.status === "OBESIDAD" || s.status === "SILLA_DE_RUEDAS",
+    );
     expect(accesibles).toHaveLength(2);
     expect(seatMap.summary.available).toBe(3);
   });
@@ -111,7 +113,9 @@ describe("renderSeatMap: dibujo por coordenada de grilla", () => {
     const drawing = renderSeatMap(seatMap, { color: false });
     // Con hueco real, la fila A mide más que 5 glifos pegados: hay un espacio
     // extra donde falta la columna 3 de la grilla.
-    const lineaA = drawing.split("\n").find((l) => l.trimStart().startsWith("A "));
+    const lineaA = drawing
+      .split("\n")
+      .find((l) => l.trimStart().startsWith("A "));
     if (!lineaA) throw new Error("no se encontró la fila A");
     expect(lineaA).toContain("  ");
   });
@@ -140,7 +144,9 @@ describe("renderSeatMap: dibujo por coordenada de grilla", () => {
     // (DISPONIBLE termina último en vez de primero) y este test falla.
     const seatMap = parseSeatMap(raw);
     const drawing = renderSeatMap(seatMap, { color: false });
-    const lineaA = drawing.split("\n").find((l) => l.trimStart().startsWith("A "));
+    const lineaA = drawing
+      .split("\n")
+      .find((l) => l.trimStart().startsWith("A "));
     if (!lineaA) throw new Error("no se encontró la fila A dibujada");
 
     const glifos = lineaA.trim().split(/\s+/).slice(1);
@@ -208,7 +214,9 @@ describe("renderSeatMap: orientación vertical (regresión)", () => {
   it("cada butaca ocupa dos caracteres, para que salga cuadrada", () => {
     const seatMap = parseSeatMap(raw);
     const drawing = renderSeatMap(seatMap, { color: false });
-    const lineaA = drawing.split("\n").find((l) => l.trimStart().startsWith("A "));
+    const lineaA = drawing
+      .split("\n")
+      .find((l) => l.trimStart().startsWith("A "));
     if (!lineaA) throw new Error("no se encontró la fila A");
     // Cada celda con butaca son 2 chars de glifo; sin el ensanche eran 1.
     expect(lineaA).toMatch(/·\s/);
@@ -243,7 +251,9 @@ describe("renderSeatMap --numeros", () => {
   it("muestra el número de cada butaca en lugar del bloque", () => {
     const seatMap = parseSeatMap(raw);
     const drawing = renderSeatMap(seatMap, { color: false, numerada: true });
-    const lineaA = drawing.split("\n").find((l) => l.trimStart().startsWith("A "));
+    const lineaA = drawing
+      .split("\n")
+      .find((l) => l.trimStart().startsWith("A "));
     if (!lineaA) throw new Error("no se encontró la fila A");
     expect(lineaA).toContain("1");
     expect(lineaA).not.toContain("◼");
@@ -316,12 +326,22 @@ describe("sugerirButacas", () => {
     }) as unknown as Parameters<typeof sugerirButacas>[0];
 
   it("prefiere el eje central sobre la butaca contra la pared", () => {
-    const out = sugerirButacas(sala(10, 10, [[6, 1], [6, 5]]));
+    const out = sugerirButacas(
+      sala(10, 10, [
+        [6, 1],
+        [6, 5],
+      ]),
+    );
     expect(out[0]?.label).toBe("6-5");
   });
 
   it("prefiere el fondo medio sobre la primera fila", () => {
-    const out = sugerirButacas(sala(10, 10, [[1, 5], [7, 5]]));
+    const out = sugerirButacas(
+      sala(10, 10, [
+        [1, 5],
+        [7, 5],
+      ]),
+    );
     expect(out[0]?.label).toBe("7-5");
   });
 
@@ -332,8 +352,22 @@ describe("sugerirButacas", () => {
     const area = conEstados.areas[0];
     if (!area) throw new Error("fixture sin área");
     area.seats.push(
-      { row: "6", number: "6", gridRow: "6", gridNumber: "6", status: "SILLA_DE_RUEDAS", statusId: 4 },
-      { row: "6", number: "7", gridRow: "6", gridNumber: "7", status: "NO_DISPONIBLE", statusId: 1 },
+      {
+        row: "6",
+        number: "6",
+        gridRow: "6",
+        gridNumber: "6",
+        status: "SILLA_DE_RUEDAS",
+        statusId: 4,
+      },
+      {
+        row: "6",
+        number: "7",
+        gridRow: "6",
+        gridNumber: "7",
+        status: "NO_DISPONIBLE",
+        statusId: 1,
+      },
     );
     const labels = sugerirButacas(conEstados).map((s) => s.label);
     expect(labels).toEqual(["6-5"]);
@@ -341,6 +375,9 @@ describe("sugerirButacas", () => {
 
   it("devuelve el label listo para pasar a --asientos", () => {
     const out = sugerirButacas(sala(10, 10, [[6, 5]]));
-    expect(parseSeatLabel(out[0]?.label ?? "")).toEqual({ row: "6", number: "5" });
+    expect(parseSeatLabel(out[0]?.label ?? "")).toEqual({
+      row: "6",
+      number: "5",
+    });
   });
 });

@@ -43,15 +43,17 @@
   },
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "bun lint src tests",
+    "format": "bun fmt src tests",
+    "format:check": "bun fmt src tests --check",
+    "typecheck": "bun check --no-script && bun check --no-script -p tsconfig.test.json",
     "build": "bun build src/cli.ts --target node --outfile dist/cli.js",
     "verify:package": "bash scripts/verify-package.sh",
     "prepublishOnly": "bun run build"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
-    "bun-types": "^1.3.14",
-    "typescript": "^7.0.2"
+    "bun-types": "^1.3.14"
   },
   "dependencies": {
     "@crafter/charts": "^0.2.4"

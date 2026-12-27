@@ -136,7 +136,11 @@ function memberSessionExpired(bodyText: string): boolean {
 async function request<T>(
   path: string,
   memberSessionId: string,
-  init: { method: "GET" | "POST"; params?: Record<string, string>; body?: unknown } = {
+  init: {
+    method: "GET" | "POST";
+    params?: Record<string, string>;
+    body?: unknown;
+  } = {
     method: "GET",
   },
 ): Promise<T> {
@@ -177,7 +181,11 @@ async function request<T>(
       );
     }
     const message = err instanceof Error ? err.message : String(err);
-    throw new ApiError("NETWORK_ERROR", `No se pudo conectar: ${message}`, "Revisá tu conexión a internet.");
+    throw new ApiError(
+      "NETWORK_ERROR",
+      `No se pudo conectar: ${message}`,
+      "Revisá tu conexión a internet.",
+    );
   } finally {
     clearTimeout(timeoutId);
   }
@@ -201,7 +209,10 @@ async function request<T>(
   if (!response.ok) {
     let message = `Cinemark respondió ${response.status}`;
     try {
-      const parsed = JSON.parse(bodyText) as { Message?: string; message?: string };
+      const parsed = JSON.parse(bodyText) as {
+        Message?: string;
+        message?: string;
+      };
       message = parsed.Message ?? parsed.message ?? message;
     } catch {
       // el cuerpo no era JSON, nos quedamos con el mensaje genérico
@@ -217,7 +228,11 @@ async function request<T>(
         "Cinemark cortó la venta online, no es un problema del CLI. Consultar cartelera y funciones sigue andando; probá comprar más tarde.",
       );
     }
-    throw new ApiError("UPSTREAM_ERROR", message, "Puede ser un problema temporal de la API de Cinemark.");
+    throw new ApiError(
+      "UPSTREAM_ERROR",
+      message,
+      "Puede ser un problema temporal de la API de Cinemark.",
+    );
   }
 
   try {
@@ -262,14 +277,21 @@ export async function fetchPrices(
   // `salesChannelToken` es obligatorio acá, igual que en order-tickets: sin él
   // el upstream responde 500 "The request is invalid". Medido de a un parámetro:
   // sin token da 500 aunque mandes feature; con token da 200.
-  const body = await request<{ data: PriceCategory[] }>("/get-prices", memberSessionId, {
-    method: "GET",
-    params: pricesQueryParams(cinemaId, sessionId, memberId),
-  });
+  const body = await request<{ data: PriceCategory[] }>(
+    "/get-prices",
+    memberSessionId,
+    {
+      method: "GET",
+      params: pricesQueryParams(cinemaId, sessionId, memberId),
+    },
+  );
   return body.data;
 }
 
-export function buildTicketList(categories: PriceCategory[], quantity = 1): TicketListEntry[] {
+export function buildTicketList(
+  categories: PriceCategory[],
+  quantity = 1,
+): TicketListEntry[] {
   const category = categories[0];
   const ticket = category?.tickets[0];
   const buyOption = ticket?.buyOptions[0];
@@ -352,7 +374,10 @@ export async function fetchSeatMap(
 }
 
 /** El hold real: bloquea butacas para otros compradores mientras dure la orden. */
-export async function holdSeats(payload: HoldSeatsPayload, memberSessionId: string): Promise<HoldSeatsResult> {
+export async function holdSeats(
+  payload: HoldSeatsPayload,
+  memberSessionId: string,
+): Promise<HoldSeatsResult> {
   return request<HoldSeatsResult>("/order-set-seats", memberSessionId, {
     method: "POST",
     body: payload,

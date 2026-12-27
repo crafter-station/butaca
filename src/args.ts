@@ -198,18 +198,28 @@ export function parseArgs(argv: string[]): ParsedArgs {
           result.idioma = value;
           break;
         case "--fields":
-          result.fields = value.split(",").map((f) => f.trim()).filter((f) => f.length > 0);
+          result.fields = value
+            .split(",")
+            .map((f) => f.trim())
+            .filter((f) => f.length > 0);
           break;
         case "--orden": {
           const n = Number(value);
           if (!Number.isFinite(n) || n <= 0) {
-            throw new ApiError("BAD_INPUT", `--orden espera el transIdTemp que devuelve butacas, recibió "${value}"`, "Sale de `butaca butacas ... --json` en data.transIdTemp.");
+            throw new ApiError(
+              "BAD_INPUT",
+              `--orden espera el transIdTemp que devuelve butacas, recibió "${value}"`,
+              "Sale de `butaca butacas ... --json` en data.transIdTemp.",
+            );
           }
           result.orden = n;
           break;
         }
         case "--asientos":
-          result.asientos = value.split(",").map((f) => f.trim()).filter((f) => f.length > 0);
+          result.asientos = value
+            .split(",")
+            .map((f) => f.trim())
+            .filter((f) => f.length > 0);
           break;
         case "--email":
           result.email = value;
@@ -229,7 +239,9 @@ export function parseArgs(argv: string[]): ParsedArgs {
         case "--libres": {
           const parsed = Number(value);
           if (!Number.isInteger(parsed) || parsed < 0) {
-            throw new ArgParseError("--libres necesita un número entero mayor o igual a 0");
+            throw new ArgParseError(
+              "--libres necesita un número entero mayor o igual a 0",
+            );
           }
           result.libres = parsed;
           break;

@@ -1,5 +1,12 @@
 import { ApiError, nowIso, source } from "./api.js";
-import { anchoVisible, bold, dim, errDim, errRed, padVisible } from "./style.js";
+import {
+  anchoVisible,
+  bold,
+  dim,
+  errDim,
+  errRed,
+  padVisible,
+} from "./style.js";
 import { cleanTerminalText } from "./text-safety.js";
 import type { Envelope, EnvelopeMeta } from "./types.js";
 
@@ -149,7 +156,10 @@ export function applyFields<T extends Record<string, unknown>>(
   });
 }
 
-export function renderTable(rows: Array<Record<string, unknown>>, columns: string[]): string {
+export function renderTable(
+  rows: Array<Record<string, unknown>>,
+  columns: string[],
+): string {
   if (rows.length === 0) {
     return "Sin resultados.";
   }

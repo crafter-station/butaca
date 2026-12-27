@@ -33,7 +33,8 @@ function cleanValue(value: unknown): unknown {
 /** Copia de una fila con sus strings (y los de sus arrays) limpios. */
 export function cleanTerminalRow<T extends Record<string, unknown>>(row: T): T {
   const clean: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row)) clean[key] = cleanValue(value);
+  for (const [key, value] of Object.entries(row))
+    clean[key] = cleanValue(value);
   return clean as T;
 }
 

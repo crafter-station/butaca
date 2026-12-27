@@ -148,10 +148,16 @@ export function sugerirButacas(seatMap: SeatMap, limite = 5): SeatSugerida[] {
     .slice(0, limite);
 }
 
-export function sugerirGrupoButacas(seatMap: SeatMap, cantidad: number): SeatSugerida[] {
+export function sugerirGrupoButacas(
+  seatMap: SeatMap,
+  cantidad: number,
+): SeatSugerida[] {
   if (cantidad < 1) return [];
   const scores = new Map(
-    sugerirButacas(seatMap, Number.MAX_SAFE_INTEGER).map((seat) => [seat.label, seat]),
+    sugerirButacas(seatMap, Number.MAX_SAFE_INTEGER).map((seat) => [
+      seat.label,
+      seat,
+    ]),
   );
   const grupos: SeatSugerida[][] = [];
   for (const area of seatMap.areas) {
@@ -160,11 +166,18 @@ export function sugerirGrupoButacas(seatMap: SeatMap, cantidad: number): SeatSug
       porFila.set(seat.gridRow, [...(porFila.get(seat.gridRow) ?? []), seat]);
     }
     for (const seats of porFila.values()) {
-      const sorted = seats.sort((a, b) => Number(a.gridNumber) - Number(b.gridNumber));
+      const sorted = seats.sort(
+        (a, b) => Number(a.gridNumber) - Number(b.gridNumber),
+      );
       for (let index = 0; index <= sorted.length - cantidad; index += 1) {
         const window = sorted.slice(index, index + cantidad);
         const first = Number(window[0]?.gridNumber);
-        if (window.some((seat, offset) => Number(seat.gridNumber) !== first + offset)) continue;
+        if (
+          window.some(
+            (seat, offset) => Number(seat.gridNumber) !== first + offset,
+          )
+        )
+          continue;
         const scored = window
           .map((seat) => scores.get(`${seat.row}-${seat.number}`))
           .filter((seat): seat is SeatSugerida => Boolean(seat));
@@ -176,7 +189,13 @@ export function sugerirGrupoButacas(seatMap: SeatMap, cantidad: number): SeatSug
     grupos.sort((a, b) => {
       const scoreA = a.reduce((sum, seat) => sum + seat.score, 0) / a.length;
       const scoreB = b.reduce((sum, seat) => sum + seat.score, 0) / b.length;
-      return scoreB - scoreA || a.map((seat) => seat.label).join(",").localeCompare(b.map((seat) => seat.label).join(","));
+      return (
+        scoreB - scoreA ||
+        a
+          .map((seat) => seat.label)
+          .join(",")
+          .localeCompare(b.map((seat) => seat.label).join(","))
+      );
     })[0] ?? []
   );
 }
@@ -231,7 +250,8 @@ export function parseSeatMap(raw: RawSeatMapResponse): SeatMap {
 
         total += 1;
         if (rawSeat.seatStatus === 0) available += 1;
-        if (rawSeat.seatStatus === 3 || rawSeat.seatStatus === 4) accessible += 1;
+        if (rawSeat.seatStatus === 3 || rawSeat.seatStatus === 4)
+          accessible += 1;
         if (rawSeat.seatStatus === 6 || rawSeat.seatStatus === 7) broken += 1;
       }
     }
@@ -254,7 +274,11 @@ export function parseSeatMap(raw: RawSeatMapResponse): SeatMap {
  * Busca un asiento por su etiqueta impresa (fila + número) y devuelve su
  * coordenada de grilla, que es lo único que acepta la API de reserva.
  */
-export function findSeatByLabel(seatMap: SeatMap, row: string, number: string): Seat | null {
+export function findSeatByLabel(
+  seatMap: SeatMap,
+  row: string,
+  number: string,
+): Seat | null {
   for (const area of seatMap.areas) {
     const found = area.seats.find(
       (s) => s.row.toUpperCase() === row.toUpperCase() && s.number === number,
@@ -311,7 +335,11 @@ interface GridCell {
  * recibiendo el `gridSeatNumber` original, porque reservar con el índice
  * invertido bloquearía la butaca equivocada.
  */
-function buildGrid(area: SeatArea, rows: number, columns: number): GridCell[][] {
+function buildGrid(
+  area: SeatArea,
+  rows: number,
+  columns: number,
+): GridCell[][] {
   const grid: GridCell[][] = Array.from({ length: rows }, () =>
     Array.from({ length: columns }, () => ({ seat: null })),
   );
@@ -334,7 +362,10 @@ export interface RenderSeatMapOptions {
   numerada?: boolean;
 }
 
-export function renderSeatMap(seatMap: SeatMap, options: RenderSeatMapOptions = {}): string {
+export function renderSeatMap(
+  seatMap: SeatMap,
+  options: RenderSeatMapOptions = {},
+): string {
   // Sin color, ocho bloques idénticos no distinguen nada, así que el default
   // consulta el entorno en vez de asumir que hay color.
   const useColor = options.color ?? shouldColor();
@@ -344,8 +375,13 @@ export function renderSeatMap(seatMap: SeatMap, options: RenderSeatMapOptions = 
   const screenLabel = "P A N T A L L A";
   // 3 chars por butaca (dos bloques + separador) para que la línea de pantalla
   // cubra el ancho real de la sala dibujada.
-  const screenWidth = Math.max(seatMap.screen.columns * 3, anchoVisible(screenLabel));
-  lines.push(padVisible("", 3) + centerText(bold(screenLabel), screenWidth, useColor));
+  const screenWidth = Math.max(
+    seatMap.screen.columns * 3,
+    anchoVisible(screenLabel),
+  );
+  lines.push(
+    padVisible("", 3) + centerText(bold(screenLabel), screenWidth, useColor),
+  );
   lines.push(padVisible("", 3) + "─".repeat(screenWidth));
   lines.push("");
 
@@ -395,7 +431,7 @@ export function renderSeatMap(seatMap: SeatMap, options: RenderSeatMapOptions = 
   }
 
   lines.push("");
-    const presentes = [
+  const presentes = [
     ...new Set(seatMap.areas.flatMap((a) => a.seats.map((s) => s.statusId))),
   ].sort((a, b) => a - b);
   lines.push(legendLine(useColor, presentes, numerada));
@@ -406,11 +442,15 @@ export function renderSeatMap(seatMap: SeatMap, options: RenderSeatMapOptions = 
   // El ejemplo sale de una butaca real del mapa, no de una constante: en una
   // cadena las filas son números y en otra son letras (A-L), así que un "7-12"
   // fijo enseña un formato que esa sala no usa.
-  const muestra = seatMap.areas.flatMap((a) => a.seats).find((s) => s.statusId === 0);
+  const muestra = seatMap.areas
+    .flatMap((a) => a.seats)
+    .find((s) => s.statusId === 0);
   const ejemplo = muestra ? `${muestra.row}-${muestra.number}` : "7-12";
   lines.push(
     numerada
-      ? dim("El número de adentro es el asiento; el de la izquierda, la fila. Se pide fila-asiento.")
+      ? dim(
+          "El número de adentro es el asiento; el de la izquierda, la fila. Se pide fila-asiento.",
+        )
       : dim(
           `Las butacas se nombran fila-asiento, por ejemplo ${ejemplo}.  --numeros las muestra en el mapa`,
         ),
@@ -425,7 +465,11 @@ function centerText(text: string, width: number, useColor: boolean): string {
   return " ".repeat(padding) + text;
 }
 
-function legendLine(useColor: boolean, presentes: number[], _numerada = false): string {
+function legendLine(
+  useColor: boolean,
+  presentes: number[],
+  _numerada = false,
+): string {
   // La leyenda usa el mismo glifo que el mapa: con color son bloques, sin color
   // son las letras, porque ocho bloques idénticos en gris no distinguen nada.
   // Solo los estados que existen en ESTA sala. Listar los ocho siempre sería
@@ -461,7 +505,9 @@ function legendLine(useColor: boolean, presentes: number[], _numerada = false): 
     .map(([statusId, label]) => {
       const info = seatStatusInfo(statusId);
       // La leyenda usa el mismo formato que el mapa: bloque o cuadrado relleno.
-      const g = useColor ? info.colorize(info.glyph) : (SEAT_GLYPH_PLAIN[statusId] ?? "?");
+      const g = useColor
+        ? info.colorize(info.glyph)
+        : (SEAT_GLYPH_PLAIN[statusId] ?? "?");
       return `${g} ${dim(label)}`;
     })
     .join("   ");

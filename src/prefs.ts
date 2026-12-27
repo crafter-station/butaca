@@ -55,7 +55,8 @@ export function unsetPref(key: keyof Prefs): Prefs {
  */
 export function cadenaEfectiva(flag?: string | null): string {
   const guardada = loadPrefs().cadena;
-  const candidata = flag ?? process.env.BUTACA_CADENA ?? guardada ?? DEFAULT_PROVIDER_ID;
+  const candidata =
+    flag ?? process.env.BUTACA_CADENA ?? guardada ?? DEFAULT_PROVIDER_ID;
   // Una preferencia que apunta a una cadena que ya no existe no debería dejar
   // el CLI inutilizable: se ignora y se cae al default.
   if (!flag && !findProvider(candidata)) return DEFAULT_PROVIDER_ID;
@@ -75,7 +76,10 @@ export function cadenaEfectiva(flag?: string | null): string {
  * Un flag o una variable de entorno explícitos siempre ganan: si el usuario lo
  * escribió, no hay nada que adivinar.
  */
-export function cineEfectivo(flag?: string | null, cadenaActiva?: string): string | null {
+export function cineEfectivo(
+  flag?: string | null,
+  cadenaActiva?: string,
+): string | null {
   if (flag) return flag;
   if (process.env.BUTACA_CINE) return process.env.BUTACA_CINE;
 

@@ -57,7 +57,9 @@ export function loadConfig(): ButacaConfig | null {
   const path = configPath();
   if (!existsSync(path)) return null;
   try {
-    const parsed = JSON.parse(readFileSync(path, "utf8")) as Partial<ButacaConfig>;
+    const parsed = JSON.parse(
+      readFileSync(path, "utf8"),
+    ) as Partial<ButacaConfig>;
     if (
       !parsed.email ||
       !parsed.session?.cookie ||

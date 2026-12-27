@@ -22,10 +22,13 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Lint
-        run: bunx @biomejs/biome@2.4.10 lint src tests --diagnostic-level=error
+        run: bun run lint
+
+      - name: Format
+        run: bun run format:check
 
       - name: Typecheck
-        run: bunx tsc --noEmit && bunx tsc --noEmit -p tsconfig.test.json
+        run: bun run typecheck
 
       - name: Test
         run: bun test

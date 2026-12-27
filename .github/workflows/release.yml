@@ -63,11 +63,15 @@ jobs:
 
       - name: Lint
         if: steps.version.outputs.changed == 'true'
-        run: bunx @biomejs/biome@2.4.10 lint src tests --diagnostic-level=error
+        run: bun run lint
+
+      - name: Format
+        if: steps.version.outputs.changed == 'true'
+        run: bun run format:check
 
       - name: Typecheck
         if: steps.version.outputs.changed == 'true'
-        run: bunx tsc --noEmit && bunx tsc --noEmit -p tsconfig.test.json
+        run: bun run typecheck
 
       - name: Test
         if: steps.version.outputs.changed == 'true'

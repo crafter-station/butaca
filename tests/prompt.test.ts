@@ -7,7 +7,10 @@ describe("promptPassword", () => {
   // esperando input que no va a llegar.
   it("devuelve null sin TTY, en vez de colgarse", async () => {
     const original = process.stdin.isTTY;
-    Object.defineProperty(process.stdin, "isTTY", { value: false, configurable: true });
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: false,
+      configurable: true,
+    });
     try {
       expect(await promptPassword("Contraseña: ")).toBeNull();
     } finally {
@@ -21,7 +24,10 @@ describe("promptPassword", () => {
   it("devuelve null si el stdin no soporta modo raw", async () => {
     const originalTty = process.stdin.isTTY;
     const originalRaw = process.stdin.setRawMode;
-    Object.defineProperty(process.stdin, "isTTY", { value: true, configurable: true });
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: true,
+      configurable: true,
+    });
     Object.defineProperty(process.stdin, "setRawMode", {
       value: undefined,
       configurable: true,

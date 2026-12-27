@@ -1,6 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { ApiError } from "./api.js";
-import { clearConfig, isSessionExpired, loadConfig, saveConfig } from "./config.js";
+import {
+  clearConfig,
+  isSessionExpired,
+  loadConfig,
+  saveConfig,
+} from "./config.js";
 import type { ButacaConfig, Session } from "./config.js";
 
 const AUTH_BASE = "https://www.cinemark.com.ar";
@@ -17,10 +22,22 @@ export interface Credentials {
  * cadena de shell: así una contraseña con comillas o backticks no puede
  * escapar del campo que le corresponde.
  */
-export function saveCredentialToKeychain(email: string, password: string): void {
+export function saveCredentialToKeychain(
+  email: string,
+  password: string,
+): void {
   const result = spawnSync(
     "security",
-    ["add-generic-password", "-s", KEYCHAIN_SERVICE, "-a", email, "-w", password, "-U"],
+    [
+      "add-generic-password",
+      "-s",
+      KEYCHAIN_SERVICE,
+      "-a",
+      email,
+      "-w",
+      password,
+      "-U",
+    ],
     { encoding: "utf8" },
   );
   if (result.status !== 0) {
@@ -43,9 +60,13 @@ export function readCredentialFromKeychain(email: string): string | null {
 }
 
 export function deleteCredentialFromKeychain(email: string): void {
-  spawnSync("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", email], {
-    encoding: "utf8",
-  });
+  spawnSync(
+    "security",
+    ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", email],
+    {
+      encoding: "utf8",
+    },
+  );
 }
 
 /**
@@ -63,7 +84,8 @@ export function resolveCredentials(explicitEmail?: string): Credentials | null {
   const fromKeychain = readCredentialFromKeychain(email);
   if (fromKeychain) return { email, password: fromKeychain };
 
-  if (envEmail === email && envPassword) return { email, password: envPassword };
+  if (envEmail === email && envPassword)
+    return { email, password: envPassword };
 
   return null;
 }
@@ -91,7 +113,11 @@ async function fetchWithTimeout(
       );
     }
     const message = err instanceof Error ? err.message : String(err);
-    throw new ApiError("NETWORK_ERROR", `No se pudo conectar: ${message}`, "Revisá tu conexión a internet.");
+    throw new ApiError(
+      "NETWORK_ERROR",
+      `No se pudo conectar: ${message}`,
+      "Revisá tu conexión a internet.",
+    );
   } finally {
     clearTimeout(timeoutId);
   }
@@ -102,7 +128,9 @@ async function fetchWithTimeout(
  * pelado. Capturar el nombre completo en vez de reconstruirlo cubre las dos
  * variantes y cualquier prefijo que NextAuth agregue después.
  */
-export function extractSessionCookie(setCookieHeader: string | null): string | null {
+export function extractSessionCookie(
+  setCookieHeader: string | null,
+): string | null {
   if (!setCookieHeader) return null;
   const match = /((?:__Secure-|__Host-)?next-auth\.session-token)=([^;]+)/.exec(
     setCookieHeader,
@@ -116,7 +144,9 @@ export function extractSessionCookie(setCookieHeader: string | null): string | n
  * de la primera llamada.
  */
 export async function login(email: string, password: string): Promise<Session> {
-  const csrfResult = await fetchWithTimeout(`${AUTH_BASE}/api/auth/csrf`, { method: "GET" });
+  const csrfResult = await fetchWithTimeout(`${AUTH_BASE}/api/auth/csrf`, {
+    method: "GET",
+  });
   if (!csrfResult.response.ok) {
     throw new ApiError(
       "UPSTREAM_ERROR",
@@ -136,7 +166,9 @@ export async function login(email: string, password: string): Promise<Session> {
     );
   }
 
-  const csrfCookie = extractCsrfCookie(csrfResult.response.headers.get("set-cookie"));
+  const csrfCookie = extractCsrfCookie(
+    csrfResult.response.headers.get("set-cookie"),
+  );
 
   const body = new URLSearchParams({
     csrfToken: csrf.csrfToken,
@@ -151,12 +183,15 @@ export async function login(email: string, password: string): Promise<Session> {
   };
   if (csrfCookie) headers.cookie = csrfCookie;
 
-  const loginResult = await fetchWithTimeout(`${AUTH_BASE}/api/auth/callback/credentials`, {
-    method: "POST",
-    headers,
-    body: body.toString(),
-    redirect: "manual",
-  });
+  const loginResult = await fetchWithTimeout(
+    `${AUTH_BASE}/api/auth/callback/credentials`,
+    {
+      method: "POST",
+      headers,
+      body: body.toString(),
+      redirect: "manual",
+    },
+  );
 
   if (loginResult.response.status === 401) {
     throw new ApiError(
@@ -166,7 +201,9 @@ export async function login(email: string, password: string): Promise<Session> {
     );
   }
 
-  const sessionCookie = extractSessionCookie(loginResult.response.headers.get("set-cookie"));
+  const sessionCookie = extractSessionCookie(
+    loginResult.response.headers.get("set-cookie"),
+  );
   if (!sessionCookie) {
     throw new ApiError(
       "AUTH_FAILED",
@@ -181,19 +218,26 @@ export async function login(email: string, password: string): Promise<Session> {
   // el de la cookie (30 días), y es el que decide cuándo hay que re-loguearse.
   // `memberId` sale de la misma respuesta: se cachea acá para no pedirlo a
   // `/get-member` en cada comando que abra una orden.
-  const { memberSessionId, memberId, expiresAt } = await fetchMemberSession(sessionCookie);
+  const { memberSessionId, memberId, expiresAt } =
+    await fetchMemberSession(sessionCookie);
   return { cookie: sessionCookie, memberSessionId, memberId, expiresAt };
 }
 
-export function extractCookieExpiry(setCookieHeader: string | null): string | null {
+export function extractCookieExpiry(
+  setCookieHeader: string | null,
+): string | null {
   if (!setCookieHeader) return null;
-  const match = /next-auth\.session-token=[^;]+;[^\n]*?Expires=([^;]+)/i.exec(setCookieHeader);
+  const match = /next-auth\.session-token=[^;]+;[^\n]*?Expires=([^;]+)/i.exec(
+    setCookieHeader,
+  );
   if (!match?.[1]) return null;
   const parsed = new Date(match[1]);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
-export function extractCsrfCookie(setCookieHeader: string | null): string | null {
+export function extractCsrfCookie(
+  setCookieHeader: string | null,
+): string | null {
   if (!setCookieHeader) return null;
   const match = /((?:__Secure-|__Host-)?next-auth\.csrf-token)=([^;]+)/.exec(
     setCookieHeader,
@@ -202,7 +246,11 @@ export function extractCsrfCookie(setCookieHeader: string | null): string | null
 }
 
 interface NextAuthSession {
-  user?: { memberSessionId?: string; memberId?: string | number; expires?: string };
+  user?: {
+    memberSessionId?: string;
+    memberId?: string | number;
+    expires?: string;
+  };
   expires?: string;
 }
 
@@ -251,7 +299,10 @@ async function fetchMemberSession(
   return { memberSessionId, memberId: String(memberId), expiresAt };
 }
 
-export function currentSession(): { config: ButacaConfig; session: Session } | null {
+export function currentSession(): {
+  config: ButacaConfig;
+  session: Session;
+} | null {
   const config = loadConfig();
   if (!config) return null;
   if (isSessionExpired(config.session)) return null;

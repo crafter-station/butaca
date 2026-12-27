@@ -67,15 +67,15 @@ describe("parseArgs", () => {
   });
 
   it("tira ArgParseError si --libres no es entero valido", () => {
-    expect(() => parseArgs(["funciones", "--cine", "palermo", "--libres", "abc"])).toThrow(
-      ArgParseError,
-    );
+    expect(() =>
+      parseArgs(["funciones", "--cine", "palermo", "--libres", "abc"]),
+    ).toThrow(ArgParseError);
   });
 
   it("tira ArgParseError si --libres es negativo", () => {
-    expect(() => parseArgs(["funciones", "--cine", "palermo", "--libres", "-1"])).toThrow(
-      ArgParseError,
-    );
+    expect(() =>
+      parseArgs(["funciones", "--cine", "palermo", "--libres", "-1"]),
+    ).toThrow(ArgParseError);
   });
 
   it("parsea --help y --version", () => {
@@ -86,11 +86,22 @@ describe("parseArgs", () => {
   });
 
   it("parsea --no-cache", () => {
-    expect(parseArgs(["funciones", "--cine", "palermo", "--no-cache"]).noCache).toBe(true);
+    expect(
+      parseArgs(["funciones", "--cine", "palermo", "--no-cache"]).noCache,
+    ).toBe(true);
   });
 
   it("parsea el flujo elegir", () => {
-    const args = parseArgs(["elegir", "spiderman", "--fecha", "mañana", "--cantidad", "2", "--mejor-asiento", "--preflight"]);
+    const args = parseArgs([
+      "elegir",
+      "spiderman",
+      "--fecha",
+      "mañana",
+      "--cantidad",
+      "2",
+      "--mejor-asiento",
+      "--preflight",
+    ]);
     expect(args.command).toBe("elegir");
     expect(args.positional).toEqual(["spiderman"]);
     expect(args.fecha).toBe("mañana");
@@ -135,7 +146,9 @@ describe("--orden (regresión)", () => {
   // se reusa la transacción que abrió `butacas`, verificado con Code 0 sobre
   // esa misma butaca.
   it("parsea el transIdTemp", () => {
-    expect(parseArgs(["reservar", "159147", "--orden", "20012811334"]).orden).toBe(20012811334);
+    expect(
+      parseArgs(["reservar", "159147", "--orden", "20012811334"]).orden,
+    ).toBe(20012811334);
   });
 
   it("es null cuando no se pasa", () => {
@@ -143,7 +156,11 @@ describe("--orden (regresión)", () => {
   });
 
   it("rechaza un valor que no es un id de orden", () => {
-    expect(() => parseArgs(["reservar", "159147", "--orden", "abc"])).toThrow(/transIdTemp/);
-    expect(() => parseArgs(["reservar", "159147", "--orden", "0"])).toThrow(/transIdTemp/);
+    expect(() => parseArgs(["reservar", "159147", "--orden", "abc"])).toThrow(
+      /transIdTemp/,
+    );
+    expect(() => parseArgs(["reservar", "159147", "--orden", "0"])).toThrow(
+      /transIdTemp/,
+    );
   });
 });

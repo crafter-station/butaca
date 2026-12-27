@@ -2,7 +2,13 @@ import { fetchCities } from "../api-graphql.js";
 import type { CinepolisCinema } from "../api-graphql.js";
 import { ApiError, fetchTheaters } from "../api.js";
 import { escapeText } from "../escape.js";
-import { applyFields, ok, printEnvelope, renderTable, reportError } from "../format.js";
+import {
+  applyFields,
+  ok,
+  printEnvelope,
+  renderTable,
+  reportError,
+} from "../format.js";
 import type { Flags } from "../format.js";
 import { comando } from "../providers.js";
 import type { Provider } from "../providers.js";
@@ -44,7 +50,9 @@ function cinepolisToTheater(c: CinepolisCinema, cityName: string): Theater {
 async function listarCines(provider: Provider): Promise<Theater[]> {
   if (provider.kind === "graphql") {
     const cities = await fetchCities(provider);
-    return cities.flatMap((city) => city.cinemas.map((c) => cinepolisToTheater(c, city.name)));
+    return cities.flatMap((city) =>
+      city.cinemas.map((c) => cinepolisToTheater(c, city.name)),
+    );
   }
   const raw = await fetchTheaters();
   return raw.map(toTheater);
@@ -57,7 +65,10 @@ export async function runCines(
 ): Promise<number> {
   try {
     const theaters = await listarCines(provider);
-    const rows = applyFields(theaters as unknown as Array<Record<string, unknown>>, flags.fields);
+    const rows = applyFields(
+      theaters as unknown as Array<Record<string, unknown>>,
+      flags.fields,
+    );
 
     if (machineMode) {
       printEnvelope(ok(rows));
@@ -108,7 +119,11 @@ export async function runCines(
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

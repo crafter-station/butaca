@@ -112,7 +112,9 @@ describe("comandos sugeridos", () => {
 
   it("no ensucia los comandos de la cadena default", () => {
     setInvocacion(resolveProvider("cinemark-ar"));
-    expect(comando("funciones --cine palermo")).toBe("butaca funciones --cine palermo");
+    expect(comando("funciones --cine palermo")).toBe(
+      "butaca funciones --cine palermo",
+    );
   });
 });
 
@@ -180,9 +182,9 @@ describe("preferencia de cine entre cadenas", () => {
 
   it("un --cine explícito gana siempre, sin importar la cadena", () => {
     escribirPrefs({ cine: "palermo", cadena: "cinemark-ar" });
-    expect(cineEfectivo("cinepolis-recoleta-buenos-aires", "cinepolis-ar")).toBe(
-      "cinepolis-recoleta-buenos-aires",
-    );
+    expect(
+      cineEfectivo("cinepolis-recoleta-buenos-aires", "cinepolis-ar"),
+    ).toBe("cinepolis-recoleta-buenos-aires");
   });
 });
 
@@ -241,7 +243,9 @@ describe("contarButacas", () => {
 });
 
 describe("mapa de butacas compartido", () => {
-  const mk = (rows: Array<{ row: string; rowIndex: number; statuses: string[] }>) => ({
+  const mk = (
+    rows: Array<{ row: string; rowIndex: number; statuses: string[] }>,
+  ) => ({
     maxQuantity: 10,
     seats: rows.flatMap((r) =>
       r.statuses.map((status, i) => ({
@@ -259,7 +263,9 @@ describe("mapa de butacas compartido", () => {
   // Se dibuja con el mismo renderer que Cinemark en vez de uno propio: la sala
   // se lee igual en las dos cadenas y --numeros funciona en ambas.
   it("mapea los estados a los ids del contrato compartido", () => {
-    const sm = toSeatMap(mk([{ row: "A", rowIndex: 0, statuses: ["Empty", "Sold", "Companion"] }]));
+    const sm = toSeatMap(
+      mk([{ row: "A", rowIndex: 0, statuses: ["Empty", "Sold", "Companion"] }]),
+    );
     const ids = sm.areas[0]?.seats.map((s) => s.statusId);
     expect(ids).toEqual([0, 1, 4]);
     expect(sm.summary.available).toBe(1);
@@ -269,7 +275,9 @@ describe("mapa de butacas compartido", () => {
   // Un estado que no vimos no se puede ofrecer como libre: no comprar una butaca
   // que existe es más barato que ofrecer una que no se puede comprar.
   it("un estado desconocido no queda disponible", () => {
-    const sm = toSeatMap(mk([{ row: "A", rowIndex: 0, statuses: ["EstadoNuevo"] }]));
+    const sm = toSeatMap(
+      mk([{ row: "A", rowIndex: 0, statuses: ["EstadoNuevo"] }]),
+    );
     expect(sm.areas[0]?.seats[0]?.statusId).toBe(1);
     expect(sm.summary.available).toBe(0);
   });

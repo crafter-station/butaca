@@ -59,9 +59,11 @@ export const SCHEMAS: Record<string, unknown> = {
       status: "PREVENTA | PROXIMO",
       openingDate: "string (YYYY-MM-DD)",
       diasParaEstreno: "number",
-      ventas: "null | { funciones: number, vendidoPromedio: number, maxVendido: number, diaSiguiente: number | null }",
+      ventas:
+        "null | { funciones: number, vendidoPromedio: number, maxVendido: number, diaSiguiente: number | null }",
     },
-    notes: "ventas solo viene cuando el estreno tiene funciones a la venta (status PREVENTA).",
+    notes:
+      "ventas solo viene cuando el estreno tiene funciones a la venta (status PREVENTA).",
   },
   butacas: {
     version: SCHEMA_VERSION,
@@ -90,7 +92,12 @@ export const SCHEMAS: Record<string, unknown> = {
           ],
         },
       ],
-      summary: { total: "number", available: "number", accessible: "number", broken: "number" },
+      summary: {
+        total: "number",
+        available: "number",
+        accessible: "number",
+        broken: "number",
+      },
       sugeridas: [
         {
           row: "string",
@@ -178,7 +185,11 @@ export const SCHEMAS: Record<string, unknown> = {
   schema: {
     version: SCHEMA_VERSION,
     shape: {
-      "<comando>": { version: "string", shape: "object", notes: "string (opcional)" },
+      "<comando>": {
+        version: "string",
+        shape: "object",
+        notes: "string (opcional)",
+      },
     },
     notes: "Sin argumento devuelve todos los comandos. Con uno, solo ese.",
   },
@@ -190,7 +201,10 @@ SCHEMAS.recomendar = {
     "Cineplanet: consulta pública sin cuenta ni orden, price=null, sin --preflight ni reserva; --dry-run omite el mapa. Selecciona la función con más disponibilidad y recomienda el mejor grupo contiguo para --personas. --dry-run usa datos públicos. --preflight valida sesión y precio. Abrir el mapa requiere confirmación y crea una orden, pero recomendar no hace hold. Devuelve el comando reservar exacto en meta.nextSteps.",
 };
 
-export function runSchema(commandName: string | null, machineMode: boolean): number {
+export function runSchema(
+  commandName: string | null,
+  machineMode: boolean,
+): number {
   if (!commandName) {
     const envelope = ok(SCHEMAS);
     printEnvelope(envelope);

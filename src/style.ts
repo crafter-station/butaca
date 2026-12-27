@@ -71,7 +71,11 @@ const COLOR_OCUPACION: Record<Ocupacion, (t: string) => string> = {
  * Barra de ocupación: bloques llenos son butacas vendidas.
  * Crece hacia la derecha a medida que la sala se llena.
  */
-export function barraOcupacion(available: number, capacity: number, ancho = 10): string {
+export function barraOcupacion(
+  available: number,
+  capacity: number,
+  ancho = 10,
+): string {
   const vendido = capacity > 0 ? 1 - available / capacity : 0;
   // Escala hasta el 100 por ciento. Una escala recortada al 50 satura: una sala
   // al 54 por ciento vendido y otra al 78 dibujaban la misma barra llena, así

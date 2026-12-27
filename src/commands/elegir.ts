@@ -1,7 +1,18 @@
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { ApiError, fetchMovies, fetchShowtimesByMovie, fetchTheaters } from "../api.js";
-import { buildTicketList, fetchPrices, fetchSeatMap, holdSeats, openOrder } from "../api-auth.js";
+import {
+  ApiError,
+  fetchMovies,
+  fetchShowtimesByMovie,
+  fetchTheaters,
+} from "../api.js";
+import {
+  buildTicketList,
+  fetchPrices,
+  fetchSeatMap,
+  holdSeats,
+  openOrder,
+} from "../api-auth.js";
 import type { HoldSeatsResult } from "../api-auth.js";
 import { auditPending, auditResolve, newAuditId } from "../audit-log.js";
 import { isSessionExpired, loadConfig } from "../config.js";
@@ -11,9 +22,20 @@ import { linkPelicula } from "../links.js";
 import { parseSeatMap, sugerirGrupoButacas } from "../seat-map.js";
 import type { SeatMap } from "../seat-map.js";
 import { amber, bold, dim, green } from "../style.js";
-import type { CarteleraMovie, Funcion, RawCarteleraMovie, RawShowtime } from "../types.js";
+import type {
+  CarteleraMovie,
+  Funcion,
+  RawCarteleraMovie,
+  RawShowtime,
+} from "../types.js";
 import { toCarteleraMovie } from "./cartelera.js";
-import { matchesFecha, matchesFormato, matchesIdioma, sortKey, toFuncion } from "./funciones.js";
+import {
+  matchesFecha,
+  matchesFormato,
+  matchesIdioma,
+  sortKey,
+  toFuncion,
+} from "./funciones.js";
 import { toHoldSeatEntries } from "./reservar.js";
 
 export interface ElegirOptions {
@@ -38,7 +60,10 @@ export function normalizeMovieQuery(value: string): string {
     .trim();
 }
 
-export function resolveMovie(movies: RawCarteleraMovie[], query: string): CarteleraMovie {
+export function resolveMovie(
+  movies: RawCarteleraMovie[],
+  query: string,
+): CarteleraMovie {
   const normalized = normalizeMovieQuery(query);
   const compact = normalized.replaceAll(" ", "");
   const converted = movies.map(toCarteleraMovie);
@@ -59,7 +84,9 @@ export function resolveMovie(movies: RawCarteleraMovie[], query: string): Cartel
   );
   if (partial.length === 1 && partial[0]) return partial[0];
   if (partial.length > 1 || exact.length > 1) {
-    const candidates = (exact.length > 1 ? exact : partial).map((movie) => movie.title);
+    const candidates = (exact.length > 1 ? exact : partial).map(
+      (movie) => movie.title,
+    );
     throw new ApiError(
       "BAD_INPUT",
       `La búsqueda "${query}" coincide con varias películas`,
@@ -75,7 +102,10 @@ export function resolveMovie(movies: RawCarteleraMovie[], query: string): Cartel
   );
 }
 
-export function resolveRelativeDate(value: string | null, now = new Date()): string | null {
+export function resolveRelativeDate(
+  value: string | null,
+  now = new Date(),
+): string | null {
   if (value === null) return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   const normalized = normalizeMovieQuery(value);
@@ -87,7 +117,9 @@ export function resolveRelativeDate(value: string | null, now = new Date()): str
       { retryable: false, sideEffect: "none" },
     );
   }
-  const target = new Date(now.getTime() + (normalized === "manana" ? 86_400_000 : 0));
+  const target = new Date(
+    now.getTime() + (normalized === "manana" ? 86_400_000 : 0),
+  );
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Argentina/Buenos_Aires",
     year: "numeric",
@@ -104,7 +136,10 @@ export function selectShowtime(
   options: Pick<ElegirOptions, "fecha" | "formato" | "idioma" | "cantidad">,
 ): Funcion {
   const functions = showtimes
-    .map((raw) => ({ funcion: toFuncion(raw), lateNight: raw.isLateNightSession }))
+    .map((raw) => ({
+      funcion: toFuncion(raw),
+      lateNight: raw.isLateNightSession,
+    }))
     .filter(({ funcion }) => matchesFecha(funcion, options.fecha))
     .filter(({ funcion }) => matchesFormato(funcion, options.formato))
     .filter(({ funcion }) => matchesIdioma(funcion, options.idioma))
@@ -156,7 +191,10 @@ async function confirm(question: string): Promise<boolean> {
   const rl = createInterface({ input: stdin, output: stdout });
   try {
     const answer = await rl.question(question);
-    return answer.trim().toLowerCase() === "y" || answer.trim().toLowerCase() === "yes";
+    return (
+      answer.trim().toLowerCase() === "y" ||
+      answer.trim().toLowerCase() === "yes"
+    );
   } finally {
     rl.close();
   }
@@ -203,7 +241,12 @@ export async function runElegir(
     );
     const base = {
       movie: { slug: movie.slug, title: movie.title },
-      theater: { id: cinemaId, slug: options.cine, name: theater.name, room: funcion.theater.room },
+      theater: {
+        id: cinemaId,
+        slug: options.cine,
+        name: theater.name,
+        room: funcion.theater.room,
+      },
       showtime: funcion,
       quantity: options.cantidad,
       browserCheckoutAvailable: false,
@@ -230,10 +273,15 @@ export async function runElegir(
 
     const config = loadConfig();
     if (!config) {
-      throw new ApiError("AUTH_REQUIRED", "No hay sesión activa", "Corré `butaca auth login`.", {
-        retryable: false,
-        sideEffect: "none",
-      });
+      throw new ApiError(
+        "AUTH_REQUIRED",
+        "No hay sesión activa",
+        "Corré `butaca auth login`.",
+        {
+          retryable: false,
+          sideEffect: "none",
+        },
+      );
     }
     if (isSessionExpired(config.session)) {
       throw new ApiError(
@@ -280,7 +328,9 @@ export async function runElegir(
       process.stdout.write(
         `${amber("Aviso")}: Cinemark no permite continuar esta orden en el navegador.\n${bold(movie.title)}  ${funcion.dateTime}hs  $${price.amount.toLocaleString("es-AR")}\n`,
       );
-      if (!(await confirm("¿Abrir una orden para buscar la mejor butaca? [y/N] "))) {
+      if (
+        !(await confirm("¿Abrir una orden para buscar la mejor butaca? [y/N] "))
+      ) {
         process.stdout.write("Cancelado. No se abrió ninguna orden.\n");
         return 0;
       }
@@ -296,7 +346,12 @@ export async function runElegir(
     let transIdTemp: number;
     try {
       const opened = await openOrder(
-        { sessionId: funcion.sessionId, cinemaId, memberId: config.session.memberId, ticketList },
+        {
+          sessionId: funcion.sessionId,
+          cinemaId,
+          memberId: config.session.memberId,
+          ticketList,
+        },
         config.session.memberSessionId,
       );
       transIdTemp = opened.transIdTemp;
@@ -320,7 +375,9 @@ export async function runElegir(
     } catch (error) {
       if (error instanceof ApiError) {
         throw new ApiError(error.code, error.message, error.hint, {
-          ...(error.retryable === undefined ? {} : { retryable: error.retryable }),
+          ...(error.retryable === undefined
+            ? {}
+            : { retryable: error.retryable }),
           sideEffect: "order_opened",
         });
       }
@@ -337,8 +394,11 @@ export async function runElegir(
     }
     const labels = suggested.map((seat) => seat.label);
     const score =
-      Math.round((suggested.reduce((sum, seat) => sum + seat.score, 0) / suggested.length) * 100) /
-      100;
+      Math.round(
+        (suggested.reduce((sum, seat) => sum + seat.score, 0) /
+          suggested.length) *
+          100,
+      ) / 100;
     if (!machineMode) {
       process.stdout.write(
         `${bold(movie.title)}  ${funcion.dateTime}hs  sala ${funcion.theater.room}\nButaca${labels.length > 1 ? "s" : ""}: ${bold(labels.join(", "))}  score ${score}  $${price.amount.toLocaleString("es-AR")}\n`,
@@ -370,7 +430,9 @@ export async function runElegir(
       return 0;
     }
     if (!machineMode) {
-      process.stdout.write(`${dim("Side effect al confirmar: seat_held. No hay handoff al navegador.")}\n`);
+      process.stdout.write(
+        `${dim("Side effect al confirmar: seat_held. No hay handoff al navegador.")}\n`,
+      );
       if (!options.yes && !(await confirm("¿Mantener estas butacas? [y/N] "))) {
         process.stdout.write(
           `Cancelado. La orden ${transIdTemp} quedó abierta, pero no se hizo el hold.\n`,
@@ -379,13 +441,20 @@ export async function runElegir(
       }
     }
     const selectedArea = seatMap.areas.find((area) =>
-      labels.every((label) => area.seats.some((seat) => `${seat.row}-${seat.number}` === label)),
+      labels.every((label) =>
+        area.seats.some((seat) => `${seat.row}-${seat.number}` === label),
+      ),
     );
     if (!selectedArea) {
-      throw new ApiError("ORDER_FAILED", "El mapa no trajo áreas", "Probá otra función.", {
-        retryable: true,
-        sideEffect: "order_opened",
-      });
+      throw new ApiError(
+        "ORDER_FAILED",
+        "El mapa no trajo áreas",
+        "Probá otra función.",
+        {
+          retryable: true,
+          sideEffect: "order_opened",
+        },
+      );
     }
     const resolved = suggested.map((suggestion) => {
       const seat = selectedArea.seats.find(
@@ -412,20 +481,29 @@ export async function runElegir(
       held = await holdSeats(
         {
           numberOfSeats: resolved.length,
-          seats: toHoldSeatEntries(resolved, selectedArea.code, selectedArea.number),
+          seats: toHoldSeatEntries(
+            resolved,
+            selectedArea.code,
+            selectedArea.number,
+          ),
           cinemaId: Number(cinemaId),
           transIdTemp,
         },
         config.session.memberSessionId,
       );
-      auditResolve(holdAuditId, "order.hold", command, "ok", { transIdTemp, seats: labels });
+      auditResolve(holdAuditId, "order.hold", command, "ok", {
+        transIdTemp,
+        seats: labels,
+      });
     } catch (error) {
       auditResolve(holdAuditId, "order.hold", command, "error", {
         message: error instanceof Error ? error.message : String(error),
       });
       if (error instanceof ApiError) {
         throw new ApiError(error.code, error.message, error.hint, {
-          ...(error.retryable === undefined ? {} : { retryable: error.retryable }),
+          ...(error.retryable === undefined
+            ? {}
+            : { retryable: error.retryable }),
           sideEffect: "order_opened",
         });
       }
@@ -453,7 +531,11 @@ export async function runElegir(
     const apiError =
       error instanceof ApiError
         ? error
-        : new ApiError("UPSTREAM_ERROR", String(error), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(error),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

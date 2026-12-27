@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { formatLocalDateTime, formatLocalTime, parseSessionDateTime } from "../src/datetime.js";
+import {
+  formatLocalDateTime,
+  formatLocalTime,
+  parseSessionDateTime,
+} from "../src/datetime.js";
 
 describe("parseSessionDateTime", () => {
   it("extrae los componentes locales sin reinterpretar el offset Z", () => {

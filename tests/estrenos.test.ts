@@ -19,7 +19,9 @@ function diasEntreHoyY(y: number, m: number, d: number): number {
   const hoy = new Date();
   const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
   const fecha = new Date(y, m - 1, d);
-  return Math.round((fecha.getTime() - inicioHoy.getTime()) / (24 * 60 * 60 * 1000));
+  return Math.round(
+    (fecha.getTime() - inicioHoy.getTime()) / (24 * 60 * 60 * 1000),
+  );
 }
 
 describe("toEstreno (clasificacion por status)", () => {
@@ -27,7 +29,8 @@ describe("toEstreno (clasificacion por status)", () => {
     const spiderMan = raw.find((m) => m.slug === "spider-man-un-nuevo-dia");
     const franz = raw.find((m) => m.slug === "franz");
     const toyStory = raw.find((m) => m.slug === "toy-story-5");
-    if (!spiderMan || !franz || !toyStory) throw new Error("fixture incompleto");
+    if (!spiderMan || !franz || !toyStory)
+      throw new Error("fixture incompleto");
 
     expect(toEstreno(spiderMan).status).toBe("PRESALE");
     expect(toEstreno(franz).status).toBe("COMING_SOON");
@@ -84,7 +87,9 @@ describe("diasParaEstreno (borde de hoy)", () => {
 describe("timezone: openingDate no se corre de dia al parsearse", () => {
   it("displayDateDeOpening conserva el dia exacto del ISO pese al sufijo Z", () => {
     expect(displayDateDeOpening("2026-07-29T00:00:00.000Z")).toBe("2026-07-29");
-    expect(displayDateDeOpening("2026-07-29T00:00:00.000Z")).not.toBe("2026-07-28");
+    expect(displayDateDeOpening("2026-07-29T00:00:00.000Z")).not.toBe(
+      "2026-07-28",
+    );
     expect(displayDateDeOpening("2026-08-06T00:00:00.000Z")).toBe("2026-08-06");
   });
 
@@ -109,7 +114,9 @@ describe("coincideBusqueda (match parcial case-insensitive)", () => {
   });
 
   it("un termino inexistente no encuentra nada", () => {
-    const match = estrenos.find((e) => coincideBusqueda(e, "esto-no-existe-nunca"));
+    const match = estrenos.find((e) =>
+      coincideBusqueda(e, "esto-no-existe-nunca"),
+    );
     expect(match).toBeUndefined();
   });
 });
@@ -181,7 +188,10 @@ describe("extremosDeOcupacion", () => {
   });
 
   it("las dos columnas nunca dicen lo mismo cuando hay variacion", () => {
-    const { vacias, llenas } = extremosDeOcupacion([casi_llena, media, vacia], 1);
+    const { vacias, llenas } = extremosDeOcupacion(
+      [casi_llena, media, vacia],
+      1,
+    );
     expect(vacias[0]?.sessionId).not.toBe(llenas[0]?.sessionId);
   });
 });

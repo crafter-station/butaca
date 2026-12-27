@@ -2,7 +2,13 @@ import { fetchMovies as fetchCinepolisMovies } from "../api-graphql.js";
 import type { CinepolisMovie } from "../api-graphql.js";
 import { ApiError, fetchMovies, fetchTheaters } from "../api.js";
 import { escapeText } from "../escape.js";
-import { applyFields, ok, printEnvelope, renderTable, reportError } from "../format.js";
+import {
+  applyFields,
+  ok,
+  printEnvelope,
+  renderTable,
+  reportError,
+} from "../format.js";
 import type { Flags } from "../format.js";
 import { comando } from "../providers.js";
 import type { Provider } from "../providers.js";
@@ -58,7 +64,10 @@ export async function runCartelera(
     if (provider.kind === "graphql") {
       // Acá el filtro por cine es el slug mismo: no hay que resolverlo contra el
       // listado de cines primero, como sí pasa en REST.
-      const raw = await fetchCinepolisMovies(provider, options.cine ?? undefined);
+      const raw = await fetchCinepolisMovies(
+        provider,
+        options.cine ?? undefined,
+      );
       movies = raw.map(cinepolisToCarteleraMovie);
     } else {
       let theaterId: string | undefined;
@@ -84,10 +93,15 @@ export async function runCartelera(
     const nextSteps =
       movies.length > 0 && movies[0]
         ? [
-            comando(`funciones --cine ${options.cine ?? "<slug-de-cine>"} --peli ${movies[0].slug}`),
+            comando(
+              `funciones --cine ${options.cine ?? "<slug-de-cine>"} --peli ${movies[0].slug}`,
+            ),
           ]
         : undefined;
-    const rows = applyFields(movies as unknown as Array<Record<string, unknown>>, flags.fields);
+    const rows = applyFields(
+      movies as unknown as Array<Record<string, unknown>>,
+      flags.fields,
+    );
 
     if (machineMode) {
       printEnvelope(ok(rows, nextSteps));
@@ -110,7 +124,9 @@ export async function runCartelera(
       pelicula: bold(m.title),
       dura: dim(formatearDuracion(m.runTime)),
       apta: dim(m.rating),
-      formatos: m.formats.map((f) => (f === "2D" ? dim(f) : blue(f))).join(dim(" · ")),
+      formatos: m.formats
+        .map((f) => (f === "2D" ? dim(f) : blue(f)))
+        .join(dim(" · ")),
       "--peli": dim(m.slug),
     }));
     const cine = options.cine ?? "<cine>";
@@ -123,7 +139,11 @@ export async function runCartelera(
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

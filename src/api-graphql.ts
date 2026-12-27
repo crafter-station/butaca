@@ -212,7 +212,9 @@ export interface CinepolisCity {
   cinemas: CinepolisCinema[];
 }
 
-export async function fetchCities(provider: Provider): Promise<CinepolisCity[]> {
+export async function fetchCities(
+  provider: Provider,
+): Promise<CinepolisCity[]> {
   const data = await query<RawCitiesResponse>(
     provider,
     "locations",
@@ -401,7 +403,12 @@ export async function fetchBillboard(
     provider,
     "billboards",
     "Billboard",
-    { cinemaId, countryId: provider.country, timezone, isOffSelectorDays: true },
+    {
+      cinemaId,
+      countryId: provider.country,
+      timezone,
+      isOffSelectorDays: true,
+    },
     BILLBOARD_QUERY,
   );
 
@@ -474,7 +481,11 @@ interface RawSeatsResponse {
             id: string;
             status: string;
             seatStyle: string | null;
-            position: { columnIndex: number; rowIndex: number; areaNumber: number } | null;
+            position: {
+              columnIndex: number;
+              rowIndex: number;
+              areaNumber: number;
+            } | null;
           }> | null;
         }> | null;
       }> | null;

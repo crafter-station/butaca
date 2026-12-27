@@ -20,19 +20,17 @@ describe("sortKey (orden cronológico)", () => {
   it("ordena julio antes que agosto pese al día del mes", () => {
     const agosto = funcion("2026-08-01", "01/08/2026 11:30");
     const julio = funcion("2026-07-27", "27/07/2026 11:30");
-    expect([agosto, julio].sort((a, b) => sortKey(a).localeCompare(sortKey(b)))).toEqual([
-      julio,
-      agosto,
-    ]);
+    expect(
+      [agosto, julio].sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
+    ).toEqual([julio, agosto]);
   });
 
   it("ordena por hora dentro del mismo día", () => {
     const tarde = funcion("2026-07-27", "27/07/2026 22:00");
     const manana = funcion("2026-07-27", "27/07/2026 11:30");
-    expect([tarde, manana].sort((a, b) => sortKey(a).localeCompare(sortKey(b)))).toEqual([
-      manana,
-      tarde,
-    ]);
+    expect(
+      [tarde, manana].sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
+    ).toEqual([manana, tarde]);
   });
 });
 
@@ -42,11 +40,24 @@ describe("toFuncion (contrato funciones)", () => {
   it("mapea el shape exacto del contrato", () => {
     const funcion = toFuncion(raw[0] as RawShowtime);
     expect(Object.keys(funcion).sort()).toEqual(
-      ["sessionId", "movie", "theater", "dateTime", "displayDate", "format", "language", "seats"].sort(),
+      [
+        "sessionId",
+        "movie",
+        "theater",
+        "dateTime",
+        "displayDate",
+        "format",
+        "language",
+        "seats",
+      ].sort(),
     );
-    expect(Object.keys(funcion.movie).sort()).toEqual(["corporateId", "name"].sort());
+    expect(Object.keys(funcion.movie).sort()).toEqual(
+      ["corporateId", "name"].sort(),
+    );
     expect(Object.keys(funcion.theater).sort()).toEqual(["id", "room"].sort());
-    expect(Object.keys(funcion.seats).sort()).toEqual(["available", "capacity", "pct"].sort());
+    expect(Object.keys(funcion.seats).sort()).toEqual(
+      ["available", "capacity", "pct"].sort(),
+    );
   });
 
   it("parsea sessionDateTime como hora local de Buenos Aires, no UTC", () => {
@@ -97,7 +108,9 @@ describe("filtros de funciones", () => {
       expect(matchesFecha(f, "2026-07-27")).toBe(true);
       expect(matchesFecha(f, "2026-01-01")).toBe(false);
     }
-    expect(matchesFecha(funciones[0] as (typeof funciones)[number], null)).toBe(true);
+    expect(matchesFecha(funciones[0] as (typeof funciones)[number], null)).toBe(
+      true,
+    );
   });
 
   it("matchesFormato es case-insensitive", () => {
@@ -136,7 +149,12 @@ describe("agruparPorPelicula", () => {
   // también dentro del id y cualquier aserción que contara ocurrencias del
   // título contaba de más en cuanto el id llegó a la tabla.
   let proximoId = 161000;
-  const f = (nombre: string, hora: string, formato = "2D", idioma = "SUB"): Funcion =>
+  const f = (
+    nombre: string,
+    hora: string,
+    formato = "2D",
+    idioma = "SUB",
+  ): Funcion =>
     ({
       sessionId: String(proximoId++),
       // Un corporateId por película: el agrupado usa esa clave y no el nombre,
@@ -151,7 +169,10 @@ describe("agruparPorPelicula", () => {
     }) as Funcion;
 
   it("el titulo aparece una sola vez por grupo", () => {
-    const out = agruparPorPelicula([f("LA ODISEA", "11:30"), f("LA ODISEA", "14:00")]);
+    const out = agruparPorPelicula([
+      f("LA ODISEA", "11:30"),
+      f("LA ODISEA", "14:00"),
+    ]);
     expect(out.split("LA ODISEA").length - 1).toBe(1);
   });
 
@@ -162,13 +183,19 @@ describe("agruparPorPelicula", () => {
 
   // Si toda la pelicula va en un formato, ya lo dice el encabezado del grupo.
   it("omite la columna formato cuando es uniforme", () => {
-    const out = agruparPorPelicula([f("A", "11:00", "2D"), f("A", "13:00", "2D")]);
+    const out = agruparPorPelicula([
+      f("A", "11:00", "2D"),
+      f("A", "13:00", "2D"),
+    ]);
     const cuerpo = out.split("\n").slice(1).join("\n");
     expect(cuerpo).not.toContain("2D");
   });
 
   it("muestra la columna formato cuando varia", () => {
-    const out = agruparPorPelicula([f("A", "11:00", "2D"), f("A", "13:00", "3D")]);
+    const out = agruparPorPelicula([
+      f("A", "11:00", "2D"),
+      f("A", "13:00", "3D"),
+    ]);
     const cuerpo = out.split("\n").slice(1).join("\n");
     expect(cuerpo).toContain("3D");
   });
@@ -188,7 +215,11 @@ describe("agruparPorPelicula", () => {
   });
 
   it("omite el comando cuando no hay slug conocido", () => {
-    const out = agruparPorPelicula([f("LA ODISEA", "11:00")], new Map(), "palermo");
+    const out = agruparPorPelicula(
+      [f("LA ODISEA", "11:00")],
+      new Map(),
+      "palermo",
+    );
     expect(out).not.toContain("--peli");
   });
 
@@ -197,7 +228,12 @@ describe("agruparPorPelicula", () => {
   // lugar del próximo paso real, que es ver butacas de una función.
   it("omite el comando cuando el usuario ya filtró por película", () => {
     const slugs = new Map([["cid-LA ODISEA", "la-odisea"]]);
-    const out = agruparPorPelicula([f("LA ODISEA", "11:00")], slugs, "palermo", true);
+    const out = agruparPorPelicula(
+      [f("LA ODISEA", "11:00")],
+      slugs,
+      "palermo",
+      true,
+    );
     expect(out).not.toContain("--peli la-odisea");
     // La tabla sigue entera: se saca la línea redundante, no el contenido.
     expect(out).toContain("11:00");

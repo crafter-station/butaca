@@ -1,4 +1,9 @@
-import { ApiError, fetchMovies, fetchShowtimesByMovie, fetchTheaters } from "../api.js";
+import {
+  ApiError,
+  fetchMovies,
+  fetchShowtimesByMovie,
+  fetchTheaters,
+} from "../api.js";
 import { escapeText } from "../escape.js";
 import {
   encabezadoDia,
@@ -6,7 +11,13 @@ import {
   sparklineDelDia,
   toFuncion,
 } from "./funciones.js";
-import { applyFields, ok, printEnvelope, renderTable, reportError } from "../format.js";
+import {
+  applyFields,
+  ok,
+  printEnvelope,
+  renderTable,
+  reportError,
+} from "../format.js";
 import {
   barraOcupacion,
   blue,
@@ -33,7 +44,9 @@ export interface EstrenosOptions {
 /** openingDate llega como "2026-07-29T00:00:00.000Z" pero es fecha local, sin hora. */
 const OPENING_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})T/;
 
-function partesOpeningDate(iso: string): { y: number; m: number; d: number } | null {
+function partesOpeningDate(
+  iso: string,
+): { y: number; m: number; d: number } | null {
   const match = OPENING_DATE_RE.exec(iso);
   if (!match) return null;
   return { y: Number(match[1]), m: Number(match[2]), d: Number(match[3]) };
@@ -112,7 +125,10 @@ export function esProximo(estreno: Estreno): boolean {
 
 export function coincideBusqueda(estreno: Estreno, busqueda: string): boolean {
   const q = busqueda.toLowerCase();
-  return estreno.slug.toLowerCase().includes(q) || estreno.title.toLowerCase().includes(q);
+  return (
+    estreno.slug.toLowerCase().includes(q) ||
+    estreno.title.toLowerCase().includes(q)
+  );
 }
 
 export function agruparPorFecha(estrenos: Estreno[]): Map<string, Estreno[]> {
@@ -136,7 +152,11 @@ function formatearFechaEncabezado(displayDate: string): string {
   return `${DIAS[fecha.getDay()] ?? ""} ${corta}`;
 }
 
-function renderProximos(proximos: Estreno[], mostrarTodos: boolean, filtradoPorCine: boolean): string {
+function renderProximos(
+  proximos: Estreno[],
+  mostrarTodos: boolean,
+  filtradoPorCine: boolean,
+): string {
   if (proximos.length === 0) return "";
 
   const grupos = agruparPorFecha(proximos);
@@ -156,7 +176,9 @@ function renderProximos(proximos: Estreno[], mostrarTodos: boolean, filtradoPorC
     if (!mostrarSlug) huboGrupoGrande = true;
 
     const titulos = nombres
-      .map((p) => (mostrarSlug ? `${p.title} ${dim(`--peli ${p.slug}`)}` : p.title))
+      .map((p) =>
+        mostrarSlug ? `${p.title} ${dim(`--peli ${p.slug}`)}` : p.title,
+      )
       .join(` ${dim("·")} `);
     const cola = resto > 0 ? ` ${dim(`· +${resto}`)}` : "";
     return `${bold(formatearFechaEncabezado(fecha))}    ${titulos}${cola}`;
@@ -165,11 +187,17 @@ function renderProximos(proximos: Estreno[], mostrarTodos: boolean, filtradoPorC
   const out = [`${bold(underline("Próximos estrenos"))}`, ...lineas];
 
   if (!mostrarTodos && fechas.length > visibles.length) {
-    out.push(dim(`\n${proximos.length} títulos · ver todos con ${italic("--todos")}`));
+    out.push(
+      dim(`\n${proximos.length} títulos · ver todos con ${italic("--todos")}`),
+    );
   }
 
   if (huboGrupoGrande) {
-    out.push(dim("Los slugs de estas fechas salen de `butaca estrenos --fields slug,title`."));
+    out.push(
+      dim(
+        "Los slugs de estas fechas salen de `butaca estrenos --fields slug,title`.",
+      ),
+    );
   }
 
   if (filtradoPorCine) {
@@ -194,18 +222,28 @@ async function ventasDePresale(
   const vendidos = delEstreno.map((f) =>
     f.seats.capacity > 0 ? (1 - f.seats.available / f.seats.capacity) * 100 : 0,
   );
-  const vendidoPromedio = Math.round((vendidos.reduce((a, b) => a + b, 0) / vendidos.length) * 10) / 10;
+  const vendidoPromedio =
+    Math.round((vendidos.reduce((a, b) => a + b, 0) / vendidos.length) * 10) /
+    10;
   const maxVendido = Math.round(Math.max(...vendidos) * 10) / 10;
 
   const fechaSiguiente = fechaMasUnDia(displayDate);
-  const delSiguiente = funciones.filter((f) => f.displayDate === fechaSiguiente);
+  const delSiguiente = funciones.filter(
+    (f) => f.displayDate === fechaSiguiente,
+  );
   let diaSiguiente: number | null = null;
   if (delSiguiente.length > 0) {
     const vendidosSiguiente = delSiguiente.map((f) =>
-      f.seats.capacity > 0 ? (1 - f.seats.available / f.seats.capacity) * 100 : 0,
+      f.seats.capacity > 0
+        ? (1 - f.seats.available / f.seats.capacity) * 100
+        : 0,
     );
     diaSiguiente =
-      Math.round((vendidosSiguiente.reduce((a, b) => a + b, 0) / vendidosSiguiente.length) * 10) / 10;
+      Math.round(
+        (vendidosSiguiente.reduce((a, b) => a + b, 0) /
+          vendidosSiguiente.length) *
+          10,
+      ) / 10;
   }
 
   return {
@@ -227,11 +265,16 @@ function fechaMasUnDia(displayDate: string): string {
   return `${siguiente.getFullYear()}-${pad(siguiente.getMonth() + 1)}-${pad(siguiente.getDate())}`;
 }
 
-function renderTarjetaPresale(estreno: Estreno, ventas: EstrenoConVentas["ventas"]): string {
+function renderTarjetaPresale(
+  estreno: Estreno,
+  ventas: EstrenoConVentas["ventas"],
+): string {
   const fecha = formatearFechaCorta(displayDateDeOpening(estreno.openingDate));
   const linea1 = `${bold(estreno.title)}  ${dim(`estrena ${fecha}`)} ${dim(`(${etiquetaDias(estreno.diasParaEstreno)})`)}`;
 
-  const formatos = estreno.formats.map((f) => (f === "2D" ? dim(f) : blue(f))).join(dim(" · "));
+  const formatos = estreno.formats
+    .map((f) => (f === "2D" ? dim(f) : blue(f)))
+    .join(dim(" · "));
   const linea2 = `  ${dim("·")} ${formatos}  ${dim(`--peli ${estreno.slug}`)}`;
 
   const lineas = [linea1, linea2];
@@ -239,10 +282,14 @@ function renderTarjetaPresale(estreno: Estreno, ventas: EstrenoConVentas["ventas
   if (ventas) {
     const barra = barraOcupacionPct(ventas.vendidoPromedio);
     const etiqueta = etiquetaOcupacionPct(ventas.vendidoPromedio);
-    lineas.push(`  ${barra} ${ventas.vendidoPromedio}% vendido en el estreno  ${etiqueta}`);
+    lineas.push(
+      `  ${barra} ${ventas.vendidoPromedio}% vendido en el estreno  ${etiqueta}`,
+    );
 
     if (ventas.diaSiguiente !== null) {
-      const siguiente = fechaMasUnDia(displayDateDeOpening(estreno.openingDate));
+      const siguiente = fechaMasUnDia(
+        displayDateDeOpening(estreno.openingDate),
+      );
       const fechaCorta = formatearFechaCorta(siguiente);
       lineas.push(
         dim(
@@ -278,10 +325,18 @@ async function runListado(
 
   if (machineMode) {
     const data = {
-      presale: applyFields(presale as unknown as Array<Record<string, unknown>>, flags.fields),
-      comingSoon: applyFields(proximos as unknown as Array<Record<string, unknown>>, flags.fields),
+      presale: applyFields(
+        presale as unknown as Array<Record<string, unknown>>,
+        flags.fields,
+      ),
+      comingSoon: applyFields(
+        proximos as unknown as Array<Record<string, unknown>>,
+        flags.fields,
+      ),
     };
-    const nextSteps = presale[0] ? [`butaca estrenos ${presale[0].slug}`] : undefined;
+    const nextSteps = presale[0]
+      ? [`butaca estrenos ${presale[0].slug}`]
+      : undefined;
     printEnvelope(ok(data, nextSteps));
     return 0;
   }
@@ -320,7 +375,11 @@ async function runListado(
     }
   }
 
-  const proximosTexto = renderProximos(proximos, flags.todos, options.cine !== null);
+  const proximosTexto = renderProximos(
+    proximos,
+    flags.todos,
+    options.cine !== null,
+  );
   if (proximosTexto) {
     if (out.length > 0) out.push("");
     out.push(proximosTexto);
@@ -349,7 +408,11 @@ function renderDetalle(
 
   if (!theaterName) {
     out.push("");
-    out.push(dim(`Pasá --cine <slug> para ver funciones y ventas. Ejemplo: --cine palermo.`));
+    out.push(
+      dim(
+        `Pasá --cine <slug> para ver funciones y ventas. Ejemplo: --cine palermo.`,
+      ),
+    );
     return out.join("\n");
   }
 
@@ -379,12 +442,24 @@ function renderDetalle(
   out.push("");
   out.push(`${bold("Las más vacías todavía")}`);
   out.push(
-    renderTable(vacias.map(filaDe), ["hora", "formato", "idioma", "libres", ""]),
+    renderTable(vacias.map(filaDe), [
+      "hora",
+      "formato",
+      "idioma",
+      "libres",
+      "",
+    ]),
   );
   out.push("");
   out.push(`${bold("Las que vuelan")}`);
   out.push(
-    renderTable(llenas.map(filaDe), ["hora", "formato", "idioma", "libres", ""]),
+    renderTable(llenas.map(filaDe), [
+      "hora",
+      "formato",
+      "idioma",
+      "libres",
+      "",
+    ]),
   );
 
   const spark = sparklineDelDia(funcionesDelEstreno);
@@ -404,7 +479,9 @@ function renderDetalle(
   out.push("");
   const displayDate = displayDateDeOpening(estreno.openingDate);
   out.push(
-    dim(`butaca funciones --cine ${cine ?? "<slug>"} --peli ${estreno.slug} --fecha ${displayDate}`),
+    dim(
+      `butaca funciones --cine ${cine ?? "<slug>"} --peli ${estreno.slug} --fecha ${displayDate}`,
+    ),
   );
 
   return out.join("\n");
@@ -423,7 +500,9 @@ async function runDetalle(
         flags.fields,
       );
       printEnvelope(
-        ok(fields[0] ?? null, [`butaca estrenos ${estreno.slug} --cine <slug>`]),
+        ok(fields[0] ?? null, [
+          `butaca estrenos ${estreno.slug} --cine <slug>`,
+        ]),
       );
       return 0;
     }
@@ -443,7 +522,9 @@ async function runDetalle(
     const theaterId = String(theater.id);
     const movies = await fetchMovies(theaterId);
     const movie = movies.find((m) => m.slug === estreno.slug);
-    const ventas = movie ? await ventasDePresale(estreno, movie.corporateId, theaterId) : null;
+    const ventas = movie
+      ? await ventasDePresale(estreno, movie.corporateId, theaterId)
+      : null;
 
     const conVentas: EstrenoConVentas = { ...estreno, ventas };
     const fields = applyFields(
@@ -487,10 +568,15 @@ async function runDetalle(
     return 0;
   }
 
-  const rawShowtimes = await fetchShowtimesByMovie(movie.corporateId, theaterId);
+  const rawShowtimes = await fetchShowtimesByMovie(
+    movie.corporateId,
+    theaterId,
+  );
   const funciones = rawShowtimes.map(toFuncion);
   const displayDate = displayDateDeOpening(estreno.openingDate);
-  const funcionesDelEstreno = funciones.filter((f) => f.displayDate === displayDate);
+  const funcionesDelEstreno = funciones.filter(
+    (f) => f.displayDate === displayDate,
+  );
   const ventas = await ventasDePresale(estreno, movie.corporateId, theaterId);
 
   process.stdout.write(
@@ -512,7 +598,9 @@ export async function runEstrenos(
       return await runListado(estrenos, options, flags, machineMode);
     }
 
-    const encontrado = estrenos.find((e) => coincideBusqueda(e, options.busqueda as string));
+    const encontrado = estrenos.find((e) =>
+      coincideBusqueda(e, options.busqueda as string),
+    );
     if (!encontrado) {
       return reportError(
         machineMode,
@@ -529,7 +617,11 @@ export async function runEstrenos(
     const apiError =
       err instanceof ApiError
         ? err
-        : new ApiError("UPSTREAM_ERROR", String(err), "Error inesperado, reportalo.");
+        : new ApiError(
+            "UPSTREAM_ERROR",
+            String(err),
+            "Error inesperado, reportalo.",
+          );
     return reportError(machineMode, apiError);
   }
 }

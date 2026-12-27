@@ -29,12 +29,19 @@ export function runCadenas(machineMode: boolean): number {
   const out: string[] = [];
   for (const r of rows) {
     const marca = r.activa ? green("*") : " ";
-    const estado = r.status === "verified" ? green("lista") : gray("falta recon");
-    out.push(`${marca} ${padVisible(bold(r.id), 22)}${padVisible(r.name, 20)}${padVisible(dim(r.countryName), 14)}${estado}`);
+    const estado =
+      r.status === "verified" ? green("lista") : gray("falta recon");
+    out.push(
+      `${marca} ${padVisible(bold(r.id), 22)}${padVisible(r.name, 20)}${padVisible(dim(r.countryName), 14)}${estado}`,
+    );
     if (r.nota) out.push(`  ${dim(r.nota)}`);
   }
   out.push("");
-  out.push(dim(`Cambiar la que usás por defecto: ${bold("butaca config set cadena <id>")}`));
+  out.push(
+    dim(
+      `Cambiar la que usás por defecto: ${bold("butaca config set cadena <id>")}`,
+    ),
+  );
 
   process.stdout.write(`${out.join("\n")}\n`);
   return 0;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { findProvider, listProviders, resolveProvider } from "../src/providers.js";
+import {
+  findProvider,
+  listProviders,
+  resolveProvider,
+} from "../src/providers.js";
 
 describe("providers", () => {
   it("cinemark-ar está verificada y trae los datos que el cliente necesita", () => {

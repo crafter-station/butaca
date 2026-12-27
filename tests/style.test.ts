@@ -1,5 +1,13 @@
 import { describe, expect, it } from "bun:test";
-import { anchoVisible, barraOcupacion, bold, errAmber, errRed, ocupacionDe, padVisible } from "../src/style.js";
+import {
+  anchoVisible,
+  barraOcupacion,
+  bold,
+  errAmber,
+  errRed,
+  ocupacionDe,
+  padVisible,
+} from "../src/style.js";
 
 // Los tests corren sin TTY, donde shouldColor() da false y las funciones de
 // estilo devuelven el texto crudo. Para probar el alineado con ANSI presente
@@ -100,10 +108,14 @@ describe("color de diagnósticos (regresión)", () => {
   // Los errores van a stderr y shouldColor() miraba stdout, así que
   // `butaca ... | jq` dejaba los errores en gris plano justo cuando el humano
   // los está leyendo en su terminal. Los helpers err* deciden por stderr.
-  const conEntorno = (env: Record<string, string | undefined>, fn: () => void) => {
+  const conEntorno = (
+    env: Record<string, string | undefined>,
+    fn: () => void,
+  ) => {
     const previo = { ...process.env };
     Object.assign(process.env, env);
-    for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k];
+    for (const [k, v] of Object.entries(env))
+      if (v === undefined) delete process.env[k];
     try {
       fn();
     } finally {
